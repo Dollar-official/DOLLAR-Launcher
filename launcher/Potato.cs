@@ -17,10 +17,10 @@ using System.Windows.Threading;
 
 [assembly: AssemblyTitle("BIG DOLLAR")]
 [assembly: AssemblyCompany("Ubaid Bilal")]
-[assembly: AssemblyFileVersion("5.9.0.0")]
+[assembly: AssemblyFileVersion("5.9.1.0")]
 [assembly: AssemblyProduct("BIG DOLLAR")]
 [assembly: AssemblyDescription("BIG DOLLAR launcher — Made by Dollar | Made by Ubaid Bilal")]
-[assembly: AssemblyVersion("5.9.0.0")]
+[assembly: AssemblyVersion("5.9.1.0")]
 
 static class Program
 {

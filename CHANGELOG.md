@@ -3,6 +3,12 @@
 All notable changes to **BIG DOLLAR Launcher** are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## v5.9.1
+
+- Controlled release verifying the live GitHub Releases automatic update pipeline (`v5.9.0` → `v5.9.1`).
+- Synchronized central version metadata (`version.json`), assembly versions, `README.md` badges, and `update-manifest.json`.
+- Preserves the locked Obsidian Reserve UI, all existing launcher features, user configs, saves, caches, mods, and runtime engine files during portable updates.
+
 ## v5.9.0
 
 - **BIG DOLLAR Branding & Obsidian Reserve UI:** Full Luxury Black & Gold top-bar command header, full-bleed hero showcase with custom Dollar medallion and marble banner, 5-column horizontal performance tier strip, 2-column bento control dashboard, and bottom live telemetry dock.
