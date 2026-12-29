@@ -19,7 +19,7 @@ static class App
     public const string Brand = "BIG DOLLAR";
     public const string ReleaseChannel = "stable";
     public const string DefaultDiscord = "https://discord.gg/2erTQEGGS";
-    public static string Root, Version = "5.9.1";
+    public static string Root, Version = "5.9.0";
     public static IniFile Config;      // potato.ini
     public static bool Quiet;
     public static string DiscordUrl { get { string u = Get("potato", "discord_invite", "").Trim(); return u.StartsWith("https://", StringComparison.OrdinalIgnoreCase) || u.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ? u : DefaultDiscord; } }

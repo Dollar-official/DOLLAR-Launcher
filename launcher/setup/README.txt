@@ -1,4 +1,4 @@
-BIG DOLLAR 5.9.1 - Xbox Series compatibility launcher and engine, tuned for graphics cards with 4 GB
+BIG DOLLAR 5.9.0 - Xbox Series compatibility launcher and engine, tuned for graphics cards with 4 GB
 Made by Dollar | Made by Ubaid Bilal
 
 START
