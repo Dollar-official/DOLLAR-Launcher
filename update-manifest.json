@@ -1,0 +1,13 @@
+{
+  "version": "5.9.0",
+  "tag_name": "v5.9.0",
+  "channel": "stable",
+  "repo": "Dollar-official/DOLLAR-Launcher",
+  "asset_name": "BIG-DOLLAR-Portable.zip",
+  "download_url": "https://github.com/Dollar-official/DOLLAR-Launcher/releases/download/v5.9.0/BIG-DOLLAR-Portable.zip",
+  "sha256": "",
+  "size": 0,
+  "published_at": "2026-12-29T00:00:00Z",
+  "html_url": "https://github.com/Dollar-official/DOLLAR-Launcher/releases/tag/v5.9.0",
+  "notes": "Initial BIG DOLLAR 5.9.0 release featuring the Obsidian Reserve black-and-gold UI, live CPU/RAM/GPU/VRAM telemetry, one-click presets, custom launch profiles, mod conflict detection, config restore points, Discord integration, and GitHub Releases in-app automatic updater."
+}

@@ -1,0 +1,33 @@
+# Build outputs
+/out/
+/release-stage/
+/release-out/
+/redist_stage/
+target/
+
+# External redistributable DLLs and engine binaries
+/redist/*
+!/redist/README.md
+/engines/
+
+# User data, saves, caches, logs, and secrets
+/data/
+/cache/
+/logs/
+/mods/
+/mods-backup/
+/sets/
+/save-backups/
+/config-backups/
+/engines-backup/
+*.log
+*.sav
+*.zip
+.env
+.env.*
+*.pfx
+*.snk
+*.key
+Thumbs.db
+Desktop.ini
+.DS_Store

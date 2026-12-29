@@ -1,0 +1,54 @@
+name: Build Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build-launcher:
+    name: Build BIG DOLLAR Launcher (Windows x64)
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Build launcher and update helper
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          bash launcher/build.sh "$PWD/out/BIG DOLLAR.exe" winexe
+          bash updater/build.sh "$PWD/out/BigDollarUpdater.exe"
+          cp launcher/setup/potato.ini launcher/setup/controls.ini launcher/setup/README.txt out/
+          cp -r launcher/setup/defaults out/defaults
+          mkdir -p out/licences/engine out/licences/parts
+          cp LICENSE out/licences/engine/LICENSE.txt
+          cp NOTICE CREDITS.md engine/POTATO-CHANGES.md out/licences/engine/
+          cp licences/* out/licences/parts/
+
+      - name: Verify build outputs
+        shell: pwsh
+        run: |
+          foreach ($f in @("out/BIG DOLLAR.exe", "out/BigDollarUpdater.exe", "out/potato.ini", "out/controls.ini", "out/defaults/settings.ini")) {
+            if (-not (Test-Path $f)) { throw "Missing build output: $f" }
+          }
+          & "out/BIG DOLLAR.exe" --check
+          Write-Host "Build verification passed."
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: big-dollar-launcher-ci
+          path: out/
+          retention-days: 7

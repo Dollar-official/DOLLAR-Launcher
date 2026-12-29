@@ -1,0 +1,139 @@
+name: Release Pipeline
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to build (e.g. v5.9.1)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build & Publish BIG DOLLAR Release
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Resolve version and channel
+        id: meta
+        shell: pwsh
+        run: |
+          $rawTag = if ("${{ github.event_name }}" -eq "workflow_dispatch") { "${{ inputs.tag }}" } else { "${{ github.ref_name }}" }
+          if ($rawTag -notmatch '^v(\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?)$') {
+            throw "Invalid release tag '$rawTag'. Use semantic versioning like v5.9.1 or v5.9.1-beta.1"
+          }
+          $ver = $Matches[1]
+          $isPre = $ver.Contains("-")
+          $channel = if ($isPre) { "prerelease" } else { "stable" }
+          "tag=$rawTag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "version=$ver" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "prerelease=$($isPre.ToString().ToLower())" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "channel=$channel" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          Write-Host "Building $rawTag (version=$ver, channel=$channel, prerelease=$isPre)"
+
+      - name: Verify version metadata matches tag
+        shell: pwsh
+        run: |
+          $ver = "${{ steps.meta.outputs.version }}"
+          $coreVer = $ver.Split("-")[0]
+          $vj = Get-Content version.json -Raw | ConvertFrom-Json
+          if ($vj.version -ne $ver) {
+            Write-Host "::warning::version.json ($($vj.version)) differs from tag ($ver); updating for build."
+          }
+          # Sync assembly / runtime version strings for this release build
+          (Get-Content launcher/Core.cs -Raw) -replace 'public static string Root, Version = "[^"]+";', "public static string Root, Version = `"$ver`";" | Set-Content launcher/Core.cs -NoNewline
+          (Get-Content launcher/Potato.cs -Raw) -replace 'AssemblyVersion\("[^"]+"\)', "AssemblyVersion(`"$coreVer.0`")" -replace 'AssemblyFileVersion\("[^"]+"\)', "AssemblyFileVersion(`"$coreVer.0`")" | Set-Content launcher/Potato.cs -NoNewline
+          (Get-Content updater/UpdateHelper.cs -Raw) -replace 'AssemblyVersion\("[^"]+"\)', "AssemblyVersion(`"$coreVer.0`")" -replace 'AssemblyFileVersion\("[^"]+"\)', "AssemblyFileVersion(`"$coreVer.0`")" | Set-Content updater/UpdateHelper.cs -NoNewline
+
+      - name: Build launcher and portable update helper
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf release-stage release-out
+          mkdir -p "release-stage/BIG DOLLAR Portable" release-out
+          bash launcher/build.sh "$PWD/release-stage/BIG DOLLAR Portable/BIG DOLLAR.exe" winexe
+          bash updater/build.sh "$PWD/release-stage/BIG DOLLAR Portable/BigDollarUpdater.exe"
+          cp launcher/setup/potato.ini launcher/setup/controls.ini launcher/setup/README.txt "release-stage/BIG DOLLAR Portable/"
+          cp -r launcher/setup/defaults "release-stage/BIG DOLLAR Portable/defaults"
+          mkdir -p "release-stage/BIG DOLLAR Portable/licences/engine" "release-stage/BIG DOLLAR Portable/licences/parts"
+          cp LICENSE "release-stage/BIG DOLLAR Portable/licences/engine/LICENSE.txt"
+          cp NOTICE CREDITS.md engine/POTATO-CHANGES.md "release-stage/BIG DOLLAR Portable/licences/engine/"
+          cp licences/* "release-stage/BIG DOLLAR Portable/licences/parts/"
+
+      - name: Package portable ZIP, source ZIP, manifest, and checksums
+        shell: pwsh
+        run: |
+          $tag = "${{ steps.meta.outputs.tag }}"
+          $ver = "${{ steps.meta.outputs.version }}"
+          $channel = "${{ steps.meta.outputs.channel }}"
+          $repo = "${{ github.repository }}"
+
+          Compress-Archive -Path "release-stage/BIG DOLLAR Portable" -DestinationPath "release-out/BIG-DOLLAR-Portable.zip" -Force
+          git archive --format=zip --prefix="BIG-DOLLAR-$ver-source/" -o "release-out/BIG-DOLLAR-$ver-source.zip" HEAD
+
+          $portable = Get-Item "release-out/BIG-DOLLAR-Portable.zip"
+          $sha = (Get-FileHash $portable.FullName -Algorithm SHA256).Hash.ToUpper()
+          $pubDate = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
+
+          # Extract release notes for this tag from CHANGELOG.md (fallback to clean default)
+          $notes = "BIG DOLLAR $ver release."
+          if (Test-Path CHANGELOG.md) {
+            $cl = Get-Content CHANGELOG.md -Raw
+            if ($cl -match "(?ms)^##\s+$([regex]::Escape($tag))\b.*?\r?\n(.*?)(?=^##\s+|\z)") {
+              $notes = $Matches[1].Trim()
+            }
+          }
+          Set-Content -Path "release-out/RELEASE-NOTES.md" -Value $notes -Encoding UTF8
+
+          $manifest = [ordered]@{
+            version      = $ver
+            tag_name     = $tag
+            channel      = $channel
+            repo         = $repo
+            asset_name   = "BIG-DOLLAR-Portable.zip"
+            download_url = "https://github.com/$repo/releases/download/$tag/BIG-DOLLAR-Portable.zip"
+            sha256       = $sha
+            size         = $portable.Length
+            published_at = $pubDate
+            html_url     = "https://github.com/$repo/releases/tag/$tag"
+            notes        = $notes
+          }
+          $manifest | ConvertTo-Json -Depth 4 | Set-Content -Path "release-out/update-manifest.json" -Encoding UTF8
+
+          $sums = @()
+          foreach ($f in Get-ChildItem release-out -File | Where-Object { $_.Name -notin @("SHA256SUMS.txt","RELEASE-NOTES.md") }) {
+            $h = (Get-FileHash $f.FullName -Algorithm SHA256).Hash.ToLower()
+            $sums += "$h  $($f.Name)"
+          }
+          Set-Content -Path "release-out/SHA256SUMS.txt" -Value ($sums -join "`n") -Encoding UTF8
+          Get-ChildItem release-out | Select-Object Name, Length | Format-Table -AutoSize
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: BIG DOLLAR ${{ steps.meta.outputs.tag }}
+          prerelease: ${{ steps.meta.outputs.prerelease }}
+          make_latest: ${{ steps.meta.outputs.prerelease == 'false' }}
+          body_path: release-out/RELEASE-NOTES.md
+          files: |
+            release-out/BIG-DOLLAR-Portable.zip
+            release-out/BIG-DOLLAR-${{ steps.meta.outputs.version }}-source.zip
+            release-out/update-manifest.json
+            release-out/SHA256SUMS.txt
