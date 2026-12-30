@@ -1,4 +1,4 @@
-BIG DOLLAR 5.9.0 - Xbox Series compatibility launcher and engine, tuned for graphics cards with 4 GB
+BIG DOLLAR 5.9.1 - Xbox Series compatibility launcher and engine, tuned for graphics cards with 4 GB
 Made by Dollar | Made by Ubaid Bilal
 
 START
@@ -37,8 +37,18 @@ FIRST PERSON
   The width is based on Native First Person by 0xAuro (GPL-3.0).
 
 UPDATES & DISCORD
-  New BIG DOLLAR launcher versions are shared through the BIG DOLLAR Discord community.
-  You can change the Discord invite URL anytime in potato.ini under "discord_invite".
+  BIG DOLLAR checks GitHub Releases (Dollar-official/DOLLAR-Launcher) automatically and updates
+  in-app via BigDollarUpdater.exe while preserving your settings, saves, caches and mods.
+  You can also join the BIG DOLLAR Discord community and change "discord_invite" in potato.ini.
+
+SMART PC OPTIMIZATION
+  Detects CPU, GPU/VRAM, RAM, display and Laptop vs Desktop form factor to compute four dynamic
+  profiles: OPTIMIZED (Recommended), HIGH QUALITY, BALANCED PERFORMANCE, and SUPER SMOOTH.
+  Previous settings are backed up automatically under config-backups\.
+
+DOLLAR RADIO
+  Bundled under mods\ (ViceHook.dll + spotify_radio.asi, offline local music mode).
+  Configure your local music folder in mods\spotify_radio.ini (my_music_folder).
 
 MOD UPDATES
   BIG DOLLAR asks the GitHub pages of your mods when it opens and shows how many are new on the Mods tab.

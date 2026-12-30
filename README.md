@@ -17,7 +17,7 @@
   <a href="https://github.com/Dollar-official/DOLLAR-Launcher/releases/latest">
     <img src="https://img.shields.io/github/v/release/Dollar-official/DOLLAR-Launcher?style=flat-square&color=DFB958&label=Latest%20Release" alt="Latest Release">
   </a>
-  <img src="https://img.shields.io/badge/Version-5.9.0-DFB958?style=flat-square" alt="Version 5.9.0">
+  <img src="https://img.shields.io/badge/Version-5.9.1-DFB958?style=flat-square" alt="Version 5.9.1">
   <a href="https://github.com/Dollar-official/DOLLAR-Launcher/actions/workflows/build.yml">
     <img src="https://github.com/Dollar-official/DOLLAR-Launcher/actions/workflows/build.yml/badge.svg" alt="Build Status">
   </a>
@@ -42,7 +42,7 @@
 
 ## Overview
 
-**BIG DOLLAR Launcher** (`v5.9.0`) is a lightweight, high-performance Windows desktop launcher built with C# WPF (.NET Framework 4.8) in the custom **Obsidian Reserve** black-and-gold design system. It delivers hardware-aware tuning, live system telemetry, mod conflict checking, safe config restore points, and seamless in-app GitHub Releases auto-updates.
+**BIG DOLLAR Launcher** (`v5.9.1`) is a lightweight, high-performance Windows desktop launcher built with C# WPF (.NET Framework 4.8) in the custom **Obsidian Reserve** black-and-gold design system. It delivers hardware-aware tuning, live system telemetry, mod conflict checking, safe config restore points, and seamless in-app GitHub Releases auto-updates.
 
 ## Screenshots
 
@@ -87,6 +87,7 @@ BIG DOLLAR checks **GitHub Releases** automatically at startup and every 6 hours
 
 | Version | Channel | Highlights |
 | --- | --- | --- |
+| **v5.9.1** | `stable` | Smart PC Optimization (4 dynamic hardware-aware profiles, Laptop/Desktop & weakest-link detection, backup/restore), reliable first-launch popup, DOLLAR Radio (`ViceHook` + `spotify_radio.asi`), and complete portable package. |
 | **v5.9.0** | `stable` | Initial BIG DOLLAR release with Obsidian Reserve UI, GitHub auto-updater, live telemetry, presets, profiles, mod conflict checker, and config restore points. |
 
 See the full **[CHANGELOG.md](CHANGELOG.md)** for details.

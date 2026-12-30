@@ -3,6 +3,14 @@
 All notable changes to **BIG DOLLAR Launcher** are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## v5.9.1
+
+- **Smart PC Optimization:** Added hardware-aware first-launch and change-settings popup (`OptModal`) in the Obsidian Reserve black-and-gold design. Detects CPU model/cores/threads/clock, GPU model/VRAM/vendor/DXR/mesh shaders/driver, RAM total/free, display resolution/refresh rate, and Laptop vs Desktop form factor with weakest-link bottleneck analysis.
+- **Four Dynamic Hardware-Aware Profiles:** Added **OPTIMIZED** (Recommended), **HIGH QUALITY**, **BALANCED PERFORMANCE**, and **SUPER SMOOTH** — dynamically calculated per PC using only verified `catalog.json` / `potato.ini` keys, enforcing GPU compatibility guards (`DLSS`/`Reflex`/`Ray Reconstruction`), preserving unrelated user settings, and creating automatic `config-backups\` restore points with one-click **Restore Previous Settings**.
+- **Reliable First-Launch & Recovery Detection:** Triggers reliably via `ContentRendered` on genuinely new installs, first feature use on existing installs, corrupted/missing optimization keys, or meaningful hardware changes — never repeats once completed or dismissed.
+- **DOLLAR Radio & Portable Distribution:** Bundled `ViceHook.dll`, `spotify_radio.asi` (**DOLLAR Radio**), `dollar_logo.png`, and full `engines\fast\` runtime (`larp.exe`, `SDL3.dll`, `D3D12Core.dll`, MSVC runtimes, shader packs, `dlss\`, `fsr\`, `xess\`) in the complete portable release package with `mods_folder = mods` enabled by default.
+- **Preserved Compatibility:** All existing `v5.9.0` features, Discord integration, GitHub auto-updater, Obsidian Reserve UI, and `potato.ini` compatibility remain intact; `v5.9.0` release remains unchanged on GitHub.
+
 ## v5.9.0
 
 - **BIG DOLLAR Branding & Obsidian Reserve UI:** Full Luxury Black & Gold top-bar command header, full-bleed hero showcase with custom Dollar medallion and marble banner, 5-column horizontal performance tier strip, 2-column bento control dashboard, and bottom live telemetry dock.

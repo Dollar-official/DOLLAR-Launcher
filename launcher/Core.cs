@@ -19,7 +19,7 @@ static class App
     public const string Brand = "BIG DOLLAR";
     public const string ReleaseChannel = "stable";
     public const string DefaultDiscord = "https://discord.gg/2erTQEGGS";
-    public static string Root, Version = "5.9.0";
+    public static string Root, Version = "5.9.1";
     public static IniFile Config;      // potato.ini
     public static bool Quiet;
     public static string DiscordUrl { get { string u = Get("potato", "discord_invite", "").Trim(); return u.StartsWith("https://", StringComparison.OrdinalIgnoreCase) || u.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ? u : DefaultDiscord; } }
@@ -430,6 +430,30 @@ static class GameSettings
     static void Change(IniFile f, Dictionary<string, string> d)
     {
         foreach (var s in Catalog.All.Where(s => s.Store == null && d.ContainsKey(s.A.k))) f.Set(sections[s.A.s], s.A.k, d[s.A.k], true);
+    }
+    /// Applies ONLY verified settings.ini keys whose values are supported by catalog.json, leaving unrelated user settings intact.
+    public static void ApplyVerified(Dictionary<string, string> changes, out int applied, out List<string> skipped)
+    {
+        applied = 0; skipped = new List<string>();
+        if (!File.Exists(FilePath) && File.Exists(DefaultPath)) { Directory.CreateDirectory(App.TitleDir); File.Copy(DefaultPath, FilePath); }
+        file = IniFile.Load(FilePath, false);
+        foreach (var kv in changes)
+        {
+            var s = Find(kv.Key);
+            if (s == null || s.Store != null || !Takes(s, kv.Value))
+            {
+                skipped.Add(kv.Key + "=" + kv.Value);
+                continue;
+            }
+            file.Set(sections[s.A.s], s.A.k, kv.Value, true);
+            applied++;
+        }
+        file.Save();
+        // Keep the active mode's saved snapshot in sync so switching away and back retains these settings.
+        PutAway(App.Mode);
+        defaults = IniFile.Load(DefaultPath, false);
+        var c = Hardware.Best();
+        if (c != null) Change(defaults, Hardware.Changes(c, App.Mode));
     }
     // ---- settings as one file to share ---------------------------------------------
     // The same form as the in-game menu's own export, so one file works in both: every setting is named, and one that is

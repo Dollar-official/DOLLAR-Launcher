@@ -117,7 +117,7 @@ class Launcher
 
     public Launcher(bool direct)
     {
-        this.direct = direct; Win = (Window)XamlReader.Load(App.Resource("main.xaml")); Win.Icon = Image("bigdollar.png"); F<Image>("Logo").Source = Image("bigdollar.png"); F<TextBlock>("RailVersion").Text = "Version " + App.Version; F<Border>("Hero").Background = Art();
+        this.direct = direct; Win = (Window)XamlReader.Load(App.Resource("main.xaml")); Win.Icon = Image("bigdollar.png"); F<Image>("Logo").Source = Image("bigdollar.png"); F<Image>("OptLogo").Source = Image("bigdollar.png"); F<TextBlock>("RailVersion").Text = "Version " + App.Version; F<Border>("Hero").Background = Art();
         chart = new Chart { Ink = B("Skin"), Line = B("Line"), Muted = B("Muted") }; F<Border>("ChartHost").Child = chart;
         F<Button>("Min").Click += delegate { Win.WindowState = WindowState.Minimized; };
         F<Button>("Max").Click += delegate { Win.WindowState = Win.WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized; };
@@ -130,8 +130,29 @@ class Launcher
         };
         foreach (var n in pages) { string p = n; F<RadioButton>("Nav" + n).Checked += delegate { Show(p); }; }
         toast.Tick += delegate { toast.Stop(); F<Border>("Toast").Visibility = Visibility.Collapsed; }; tick.Tick += delegate { ++ticks; if (ticks % 2 == 0 && !Running && Win.WindowState != WindowState.Minimized) UpdateTelemetry(); if (ticks % 5 == 0 || Running && !Game.Live.Loaded) Status(); if (ticks > 0 && ticks % 21600 == 0 && !updating && Release.Wanted) LookForUpdate(false); }; tick.Start();
-        Wire(); ready = true; Cards(); LoadProfiles(); UpdateTelemetry(); F<ComboBox>("CardPick").SelectionChanged += delegate { Try(PickCard); }; Status(); Refresh(); Release.Tidy(); if (Release.From != null || !App.Quiet && Release.Wanted) Win.Loaded += delegate { LookForUpdate(false); ModsAtStart(); };
-        if (!App.Quiet && !direct) Win.Loaded += delegate { Win.Dispatcher.BeginInvoke(new Action(() => Try(() => { if (Hardware.Moved()) { FitCard(Hardware.Best(), App.Get("potato", "fitted_card", "") == ""); App.Put("potato", "fitted_card", Hardware.Best().Id); } if (Parts.Missing() != null) GetParts(false); })), DispatcherPriority.Background); };
+        Wire(); ready = true; Cards(); LoadProfiles(); UpdateOptBadge(); UpdateTelemetry(); F<ComboBox>("CardPick").SelectionChanged += delegate { Try(PickCard); }; Status(); Refresh(); Release.Tidy(); if (Release.From != null || !App.Quiet && Release.Wanted) Win.Loaded += delegate { LookForUpdate(false); ModsAtStart(); };
+        if (!App.Quiet && !direct && !Environment.GetCommandLineArgs().Any(a => a.StartsWith("--shots=") || a == "--opt-popup"))
+            Win.ContentRendered += delegate
+            {
+                if (optStartChecked) return;
+                optStartChecked = true;
+                Try(() =>
+                {
+                    var pcNow = Optimizer.Detect(true);
+                    string reason = Optimizer.PopupReason(pcNow);
+                    App.Log("smart opt startup: reason=" + (reason ?? "none") + " tier=" + pcNow.Tier + " form=" + pcNow.FormFactor + " sig=" + pcNow.Signature);
+                    if (reason != null)
+                    {
+                        OpenOptimizer(true, reason);
+                        Win.Activate();
+                    }
+                    else
+                    {
+                        if (Hardware.Moved()) { FitCard(Hardware.Best(), App.Get("potato", "fitted_card", "") == ""); App.Put("potato", "fitted_card", Hardware.Best().Id); }
+                        if (Parts.Missing() != null) GetParts(false);
+                    }
+                });
+            };
     }
     public void Toast(string t) { F<TextBlock>("ToastText").Text = t; F<Border>("Toast").Visibility = Visibility.Visible; toast.Stop(); toast.Start(); }
     public void Warn(string t) { F<TextBlock>("WarnText").Text = t; F<Border>("Warn").Visibility = t == null ? Visibility.Collapsed : Visibility.Visible; if (t != null) { App.Log("notice: " + t); F<RadioButton>("NavPlay").IsChecked = true; } }
@@ -349,6 +370,19 @@ class Launcher
         foreach (var g in Catalog.Groups) { var c = new RadioButton { Content = g, GroupName = "grp", Style = (Style)Application.Current.Resources["Side"], IsChecked = g == group }; string n = g; c.Click += delegate { group = n; F<TextBox>("Search").Text = ""; Settings(); }; F<StackPanel>("Chips").Children.Add(c); }
         F<TextBox>("Search").TextChanged += delegate { F<TextBlock>("SearchHint").Visibility = F<TextBox>("Search").Text == "" ? Visibility.Visible : Visibility.Collapsed; Settings(); };
         F<Button>("AutoSet").Click += delegate { Try(Automatic); }; F<Button>("AutoUndo").Click += delegate { Try(BackAgain); };
+        F<Button>("OptChangePlay").Click += delegate { OpenOptimizer(false); };
+        F<Button>("OptBadge").Click += delegate { OpenOptimizer(false); };
+        F<Button>("OptClose").Click += delegate { CloseOptimizer(optFirstRun); };
+        F<Button>("OptSkip").Click += delegate { CloseOptimizer(optFirstRun); };
+        F<Button>("OptApply").Click += delegate { ShowOptConfirm(); };
+        F<Button>("OptConfirmNo").Click += delegate { SetOptConfirmVisible(false); };
+        F<Button>("OptConfirmYes").Click += delegate { Try(ApplySelectedOptProfile); };
+        F<Button>("OptRestorePrev").Click += delegate { Try(RestorePreviousOptConfig); };
+        foreach (var pid in new[] { OptProfileId.Optimized, OptProfileId.HighQuality, OptProfileId.Balanced, OptProfileId.SuperSmooth })
+        {
+            var captured = pid;
+            F<Border>("OptCard_" + Optimizer.KeyOf(pid)).MouseLeftButtonUp += delegate { SelectOptProfile(captured); };
+        }
         F<Button>("Reset").Click += delegate { if (Closed() && Ask("Go back to the settings BIG DOLLAR has for your graphics card? Your current settings are kept in a backup file.")) Try(() => { GameSettings.Restore(); Settings(); Toast("The settings for your card are back."); }); };
         F<Button>("Import").Click += delegate { if (!Closed()) return; var d = new Microsoft.Win32.OpenFileDialog { Title = "Choose a settings file", Filter = "Settings (*.ini)|*.ini", InitialDirectory = SetsFolder() }; if (d.ShowDialog(Win) == true) Try(() => Bring(d.FileName)); };
         F<Button>("Export").Click += delegate { var d = new Microsoft.Win32.SaveFileDialog { Title = "Save your settings as a file", Filter = "Settings (*.ini)|*.ini", FileName = "BIG DOLLAR settings " + App.Name(App.Mode) + ".ini", InitialDirectory = SetsFolder() }; if (d.ShowDialog(Win) == true) Try(() => { GameSettings.Export(d.FileName); Toast("Settings saved. You can share the file: it has no folders or names of this PC in it."); }); };
@@ -990,6 +1024,21 @@ class Launcher
     {
         var p = F<StackPanel>("SetupList"); p.Children.Clear(); Head(p, "Game");
         p.Children.Add(Line("Game folder", App.Shown(App.GameDir), File.Exists(App.GameExe) ? "Sprout" : "Beet", "Change", () => { var d = Folder("Choose the folder with game_scarlett_master.exe", App.GameDir); if (d == null) return; if (!File.Exists(Path.Combine(d, "game_scarlett_master.exe"))) { Toast("game_scarlett_master.exe is not in that folder."); return; } App.Put("potato", "game_folder", d); Setup(); Status(); }));
+        Head(p, "Smart PC Optimization");
+        {
+            var pc = Optimizer.Detect();
+            string curKey = Optimizer.CurrentProfileKey;
+            string curLabel = Optimizer.ShortTitleOf(curKey);
+            var btns = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+            btns.Children.Add(Btn("Change Settings", () => OpenOptimizer(false), true));
+            if (Optimizer.PreviousBackupDir != null)
+            {
+                var btnRest = Btn("Restore previous", () => Try(RestorePreviousOptConfig), true);
+                btnRest.Margin = new Thickness(8, 0, 0, 0);
+                btns.Children.Add(btnRest);
+            }
+            p.Children.Add(Line("Optimization profile: " + curLabel, pc.GpuSummary + "  ·  " + pc.RamSummary + "  ·  " + pc.DisplaySummary, curKey != "" ? "Sprout" : "Skin", btns));
+        }
         Head(p, "Memory"); Pick(p, "Memory for streaming", "3072 is the lowest that kept autosave, the phone and the map working on a 4 GB card. When the game runs out it gets more for a while by itself.", "fast", "stream_budget", new[] { "3072", "3584", "4096", "auto" }, new[] { "3072 MB", "3584 MB", "4096 MB", "Automatic" });
         Pick(p, "Video memory limit", "The most video memory the game may use. Automatic takes what Windows allows, which is best for most cards. Lower it when you record or stream at the same time.", "game", "card_limit", new[] { "auto", "2816", "3072", "4096", "5120", "6144", "7168", "8192", "10240", "12288" }, new[] { "Automatic", "2816 MB", "3072 MB", "4096 MB", "5120 MB", "6144 MB", "7168 MB", "8192 MB", "10240 MB", "12288 MB" });
         Head(p, "While playing"); Pick(p, "Save backups to keep", "One is made every time the game starts.", "potato", "save_backups", new[] { "3", "5", "10", "20" }, new[] { "3", "5", "10", "20" }, "5");
@@ -1039,6 +1088,154 @@ class Launcher
     {
         string e = AdvSection; F<ComboBox>("AdvName").ItemsSource = Catalog.Options["fast"];
         F<ListBox>("AdvRows").ItemsSource = App.Config.Items(e).Where(kv => kv.Key.Contains("_") && kv.Key == kv.Key.ToUpperInvariant()).Select(kv => new Pair { Label = kv.Key, Value = kv.Value, Changed = x => Try(() => App.Put(e, kv.Key, x)), ResetCommand = new Do(() => { App.Put(e, kv.Key, null); Advanced(); }) }).ToList();
+    }
+
+    // ---- Smart PC Optimization popup & profile manager -----------------------
+    OptProfileId optSelected = OptProfileId.Optimized;
+    bool optFirstRun, optStartChecked;
+    PcProfile optPc;
+    List<OptPlan> optPlans;
+
+    void UpdateOptBadge()
+    {
+        string k = Optimizer.CurrentProfileKey;
+        F<Button>("OptBadge").Content = "Profile: " + Optimizer.ShortTitleOf(k);
+    }
+
+    public void OpenOptimizer(bool firstRun, string reason = null)
+    {
+        if (!Closed() && !firstRun) return;
+        optFirstRun = firstRun;
+        optPc = Optimizer.Detect(true);
+        optPlans = Optimizer.BuildAllPlans(optPc);
+        if (reason == null) reason = firstRun ? Optimizer.PopupReason(optPc) : "manual";
+
+        bool hwChanged = reason == "hardware_changed";
+        bool corrupted = reason == "corrupted_profile" || reason == "missing_signature";
+        bool existingFirst = reason == "first_feature_use";
+
+        F<TextBlock>("OptModalTitle").Text = hwChanged ? "Hardware Change Detected"
+            : corrupted ? "Review Optimization Settings"
+            : firstRun ? "Smart PC Optimization"
+            : "Change Optimization Settings";
+
+        F<TextBlock>("OptModalSubtitle").Text = hwChanged
+            ? "Your PC hardware changed since your last setup — review or apply recommended game settings."
+            : corrupted
+                ? "Saved optimization settings were incomplete or unreadable. Pick a profile or keep your current settings."
+                : existingFirst
+                    ? "First time using Smart PC Optimization. Your existing settings stay untouched unless you apply a profile."
+                    : firstRun
+                        ? "BIG DOLLAR analysed your PC and recommends safe, tailored game settings. Choose a profile or keep your current settings."
+                        : "Switch your profile anytime. Previous settings are backed up automatically before applying.";
+
+        F<TextBlock>("OptTierPill").Text = optPc.Tier.ToUpperInvariant() + " TIER  ·  " + optPc.FormFactor.ToUpperInvariant();
+        F<TextBlock>("OptCpu").Text = optPc.CpuSummary;
+        F<TextBlock>("OptGpu").Text = optPc.GpuSummary;
+        F<TextBlock>("OptRam").Text = optPc.RamSummary;
+        F<TextBlock>("OptDisplay").Text = optPc.DisplaySummary;
+        F<TextBlock>("OptBottleneck").Text = "Weakest link: " + optPc.Bottleneck;
+        F<TextBlock>("OptHwNotes").Text = optPc.Notes.Count > 0 ? string.Join("  ·  ", optPc.Notes) : "";
+        F<TextBlock>("OptHwNotes").Visibility = optPc.Notes.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+
+        string curKey = Optimizer.CurrentProfileKey;
+        bool validCur = Optimizer.IsValidProfileKey(curKey);
+        F<TextBlock>("OptActiveLabel").Text = validCur ? "Active: " + Optimizer.ShortTitleOf(curKey).ToUpperInvariant() : "No profile selected yet";
+        F<Button>("OptSkip").Content = firstRun ? "Keep current settings" : "Cancel";
+        F<Button>("OptRestorePrev").Visibility = Optimizer.PreviousBackupDir != null ? Visibility.Visible : Visibility.Collapsed;
+
+        foreach (var pl in optPlans)
+        {
+            F<TextBlock>("OptPrev_" + pl.Key).Text = pl.PreviewLine;
+            var curBadge = F<Border>("OptCur_" + pl.Key);
+            if (curBadge != null) curBadge.Visibility = validCur && string.Equals(curKey, pl.Key, StringComparison.OrdinalIgnoreCase) ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        optSelected = validCur ? Optimizer.ParseId(curKey) : OptProfileId.Optimized;
+        SetOptConfirmVisible(false);
+        SelectOptProfile(optSelected);
+        F<Grid>("OptModal").Visibility = Visibility.Visible;
+        Win.Dispatcher.BeginInvoke(new Action(() => { F<Button>("OptApply").Focus(); }), DispatcherPriority.Input);
+    }
+
+    void SelectOptProfile(OptProfileId id)
+    {
+        optSelected = id;
+        if (optPlans == null) return;
+        foreach (var pl in optPlans)
+        {
+            var card = F<Border>("OptCard_" + pl.Key);
+            bool on = pl.Id == id;
+            card.BorderBrush = B(on ? "Skin" : "Line");
+            card.BorderThickness = new Thickness(on ? 2 : 1);
+            card.Background = B(on ? "Tint" : "PanelDown");
+        }
+        var sel = optPlans.First(x => x.Id == id);
+        F<TextBlock>("OptDetailTitle").Text = sel.Title + "  —  " + sel.ShortTag;
+        F<TextBlock>("OptDetailDesc").Text = sel.Description;
+        F<TextBlock>("OptDetailBullets").Text = string.Join("\n", sel.Highlights.Select(h => "•  " + h));
+        F<Button>("OptApply").Content = "APPLY " + sel.Title;
+        SetOptConfirmVisible(false);
+    }
+
+    void SetOptConfirmVisible(bool show)
+    {
+        F<DockPanel>("OptFooterNormal").Visibility = show ? Visibility.Collapsed : Visibility.Visible;
+        F<DockPanel>("OptFooterConfirm").Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    void ShowOptConfirm()
+    {
+        if (!Closed() || prepare != null) return;
+        F<TextBlock>("OptConfirmText").Text = "Apply " + Optimizer.TitleOf(optSelected) + "? Your current configuration will be backed up first.";
+        SetOptConfirmVisible(true);
+    }
+
+    void ApplySelectedOptProfile()
+    {
+        if (!Closed() || prepare != null) return;
+        var res = Optimizer.Apply(optSelected, optPc);
+        ready = false;
+        var rb = F<RadioButton>("Use" + App.Mode);
+        if (rb != null) rb.IsChecked = true;
+        ready = true;
+        F<Grid>("OptModal").Visibility = Visibility.Collapsed;
+        SetOptConfirmVisible(false);
+        UpdateOptBadge();
+        Status();
+        Refresh();
+        if (F<ScrollViewer>("PageSetup").IsVisible) Setup();
+        if (F<DockPanel>("PageSettings").IsVisible) Settings();
+        string skipNote = res.SkippedKeys.Count > 0 ? " (" + res.SkippedKeys.Count + " unsupported skipped)" : "";
+        Toast(res.ProfileTitle + " applied — " + res.AppliedCount + " settings updated" + skipNote + ". Backup saved.");
+    }
+
+    void CloseOptimizer(bool dismissFirstRun)
+    {
+        if (dismissFirstRun) Optimizer.DismissFirstRun(optPc);
+        F<Grid>("OptModal").Visibility = Visibility.Collapsed;
+        SetOptConfirmVisible(false);
+        UpdateOptBadge();
+    }
+
+    void RestorePreviousOptConfig()
+    {
+        if (!Closed() || prepare != null) return;
+        if (Optimizer.PreviousBackupDir == null) { Toast("No previous Smart Optimization backup found."); return; }
+        if (!Ask("Restore the configuration saved before the last Smart Optimization change?\n\nYour current files will be backed up first.")) return;
+        if (!Optimizer.RestorePrevious()) return;
+        ready = false;
+        var rb = F<RadioButton>("Use" + App.Mode);
+        if (rb != null) rb.IsChecked = true;
+        ready = true;
+        F<Grid>("OptModal").Visibility = Visibility.Collapsed;
+        SetOptConfirmVisible(false);
+        UpdateOptBadge();
+        Status();
+        Refresh();
+        if (F<ScrollViewer>("PageSetup").IsVisible) Setup();
+        if (F<DockPanel>("PageSettings").IsVisible) Settings();
+        Toast("Previous configuration restored.");
     }
 
     public async void Shots(string dir)

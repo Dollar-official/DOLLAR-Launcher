@@ -20,12 +20,12 @@ using System.Windows.Media.Imaging;
 [assembly: AssemblyProduct("BIG DOLLAR")]
 [assembly: AssemblyCompany("Ubaid Bilal")]
 [assembly: AssemblyDescription("Installs BIG DOLLAR — Made by Dollar | Made by Ubaid Bilal")]
-[assembly: AssemblyFileVersion("5.9.0.0")]
-[assembly: AssemblyVersion("5.9.0.0")]
+[assembly: AssemblyFileVersion("5.9.1.0")]
+[assembly: AssemblyVersion("5.9.1.0")]
 
 static class Setup
 {
-    const string Version = "5.9.0", ExeName = "BIG DOLLAR.exe", GameFile = "game_scarlett_master.exe", ListFile = "installed-files.txt", Key = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\BigDollar";
+    const string Version = "5.9.1", ExeName = "BIG DOLLAR.exe", GameFile = "game_scarlett_master.exe", ListFile = "installed-files.txt", Key = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\BigDollar";
     /// The player's own files: an update leaves them as they are.
     static readonly string[] own = { "potato.ini", "controls.ini" };
     static Stream Res(string n) { return Assembly.GetExecutingAssembly().GetManifestResourceStream(n); }

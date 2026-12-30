@@ -1,13 +1,13 @@
 name: Release Pipeline
 
 on:
-  push:
-    tags:
-      - "v*.*.*"
+  # Disabled on tag push so CI never overwrites a manually-verified complete portable release
+  # (which bundles engines\fast\ and mods\ that are excluded from git).
+  # Trigger manually only when publishing a launcher-only update or after staging full assets.
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag to build (e.g. v5.9.1)"
+        description: "Release tag to build (e.g. v5.9.2)"
         required: true
         type: string
 
@@ -99,7 +99,8 @@ jobs:
               $notes = $Matches[1].Trim()
             }
           }
-          Set-Content -Path "release-out/RELEASE-NOTES.md" -Value $notes -Encoding UTF8
+          $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+          [System.IO.File]::WriteAllText((Join-Path $PWD "release-out/RELEASE-NOTES.md"), $notes, $utf8NoBom)
 
           $manifest = [ordered]@{
             version      = $ver
@@ -114,14 +115,14 @@ jobs:
             html_url     = "https://github.com/$repo/releases/tag/$tag"
             notes        = $notes
           }
-          $manifest | ConvertTo-Json -Depth 4 | Set-Content -Path "release-out/update-manifest.json" -Encoding UTF8
+          [System.IO.File]::WriteAllText((Join-Path $PWD "release-out/update-manifest.json"), ($manifest | ConvertTo-Json -Depth 4), $utf8NoBom)
 
           $sums = @()
           foreach ($f in Get-ChildItem release-out -File | Where-Object { $_.Name -notin @("SHA256SUMS.txt","RELEASE-NOTES.md") }) {
             $h = (Get-FileHash $f.FullName -Algorithm SHA256).Hash.ToLower()
             $sums += "$h  $($f.Name)"
           }
-          Set-Content -Path "release-out/SHA256SUMS.txt" -Value ($sums -join "`n") -Encoding UTF8
+          [System.IO.File]::WriteAllText((Join-Path $PWD "release-out/SHA256SUMS.txt"), ($sums -join "`n"), $utf8NoBom)
           Get-ChildItem release-out | Select-Object Name, Length | Format-Table -AutoSize
 
       - name: Publish GitHub Release

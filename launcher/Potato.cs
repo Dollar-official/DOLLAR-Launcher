@@ -17,10 +17,10 @@ using System.Windows.Threading;
 
 [assembly: AssemblyTitle("BIG DOLLAR")]
 [assembly: AssemblyCompany("Ubaid Bilal")]
-[assembly: AssemblyFileVersion("5.9.0.0")]
+[assembly: AssemblyFileVersion("5.9.1.0")]
 [assembly: AssemblyProduct("BIG DOLLAR")]
 [assembly: AssemblyDescription("BIG DOLLAR launcher — Made by Dollar | Made by Ubaid Bilal")]
-[assembly: AssemblyVersion("5.9.0.0")]
+[assembly: AssemblyVersion("5.9.1.0")]
 
 static class Program
 {
@@ -94,6 +94,7 @@ static class Program
         var page = args.FirstOrDefault(a => a.StartsWith("--page=")); if (page != null) { var nav = ui.Win.FindName("Nav" + page.Substring(7)) as System.Windows.Controls.RadioButton; if (nav != null) nav.IsChecked = true; }
         if (play) ui.Win.Dispatcher.BeginInvoke(new Action(() => ui.Play(!args.Contains("--no-backup"))));
         var shots = args.FirstOrDefault(a => a.StartsWith("--shots=")); if (shots != null) ui.Win.Loaded += delegate { ui.Shots(shots.Substring(8)); };
+        if (args.Contains("--opt-popup")) ui.Win.Loaded += delegate { ui.OpenOptimizer(false); };
         return app.Run(ui.Win);
     }
 }
