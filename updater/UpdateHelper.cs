@@ -15,8 +15,8 @@ using System.Threading;
 [assembly: AssemblyProduct("BIG DOLLAR")]
 [assembly: AssemblyCompany("Ubaid Bilal")]
 [assembly: AssemblyDescription("Portable update helper for BIG DOLLAR Launcher")]
-[assembly: AssemblyVersion("5.9.1.0")]
-[assembly: AssemblyFileVersion("5.9.1.0")]
+[assembly: AssemblyVersion("5.9.3.0")]
+[assembly: AssemblyFileVersion("5.9.3.0")]
 
 static class UpdateHelper
 {

@@ -3,6 +3,21 @@
 All notable changes to **BIG DOLLAR Launcher** are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## v5.9.3
+
+- **Universal Game Optimizer:** Added a single unified optimization window inside the `SYSTEM` section (keeping the `Play` page uncluttered) with 6 sections: Hardware Analysis, Shader Analysis, Graphics & Rendering, Streaming & Loading, Stutter Analysis, and GPU Boost.
+- **Hardware-Aware PC Detection:** Detects CPU model/cores/threads, GPU model and VRAM, RAM total/free, display resolution/refresh rate, storage type (`NVMe SSD`, `SATA SSD`, or `HDD` via native storage IOCTL with WMI fallback), GPU driver details, and utilization/temperatures where supported.
+- **Smart Boost & Extreme Boost:** `SMART BOOST` applies safe hardware-aware optimizations; `EXTREME BOOST` performs deeper CPU/GPU/VRAM/RAM/storage/shader/frame-time diagnosis, requires explicit confirmation after displaying the power/heat/noise warning, and applies additional supported optimizations without forcing overclocking, voltage changes, or bypassing thermal/power limits.
+- **Four Hardware-Aware Profiles + Auto Mode:** Added `SUPER SMOOTH`, `BALANCED`, `HIGH QUALITY`, `LOW-END PC`, and `AUTO MODE`, plus 4 GB VRAM safety guardrails (disabling `fg_even` when `frame_generator=xess`).
+- **Performance Monitor & Fix Latency Separation:** Separated `Performance Monitor` into its own dedicated monitoring dashboard; upgraded `FIX LATENCY` with diff-only safe fixes, progress reporting, per-item `SUCCESS`/`PARTIAL`/`FAILED`/`MANUAL` outcomes, and the 8-stage `OPTIMIZE MY PC` system optimizer with standard UAC prompting.
+- **Reliability & Branding:** Fixed timestamp-safe restore-point collisions, isolated registry backup/restore guards, added `0xC0000005` `larp-image-*.dll` crash diagnostics, fixed the `PERFORMANCE TIER` / auto-status UI overlap, updated all launcher/updater/setup/runtime labels to `BIG DOLLAR v5.9.3`, and re-enabled `AutoCheckUpdatesOnStart` for future updates.
+
+## v5.9.2
+
+- **Launcher Stability & Reliability:** Rebuilt on the Potato `5.0.10` launcher core with `SmartBoost`, `FaultRecorder`, calm driver-reset recovery, and NVIDIA `621.xx` driver warning.
+- **Controls & Prompts:** Integrated the Potato `5.0.9` `larp.exe` runtime with exact Potato `5.0.10` `controls.ini` defaults, real-motion device switching, and in-vehicle `WheelKeys` prompts.
+- **DOLLAR Radio & Branding:** Bundled clean offline `ViceHook.dll` + `spotify_radio.asi` DOLLAR Radio with automatic `MyMusic` folder resolution and updated branding to `v5.9.2`.
+
 ## v5.9.1
 
 - **Smart PC Optimization:** Added hardware-aware first-launch and change-settings popup (`OptModal`) in the Obsidian Reserve black-and-gold design. Detects CPU model/cores/threads/clock, GPU model/VRAM/vendor/DXR/mesh shaders/driver, RAM total/free, display resolution/refresh rate, and Laptop vs Desktop form factor with weakest-link bottleneck analysis.

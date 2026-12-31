@@ -1,5 +1,5 @@
-// BIG DOLLAR - the upscaling files of NVIDIA, Intel and AMD.
-// They belong to those companies, so BIG DOLLAR does not carry them. It gets them from their own pages when the player agrees,
+// Potato - the upscaling files of NVIDIA, Intel and AMD.
+// They belong to those companies, so Potato does not carry them. It gets them from their own pages when the player agrees,
 // and keeps a file only when its SHA-256 is the expected one. Addresses and checksums are those the original engine uses.
 using System;
 using System.Collections.Generic;
@@ -132,7 +132,7 @@ class Parts
     public void Fetch(string from, string to, string sha, Action<double> at)
     {
         ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072; // TLS 1.2, which .NET Framework does not always choose itself
-        var q = WebRequest.Create(from); q.Timeout = 30000; var w = q as HttpWebRequest; if (w != null) { w.UserAgent = "BIG DOLLAR"; w.ReadWriteTimeout = 30000; }
+        var q = WebRequest.Create(from); q.Timeout = 30000; var w = q as HttpWebRequest; if (w != null) { w.UserAgent = "Potato"; w.ReadWriteTimeout = 30000; }
         using (var r = q.GetResponse()) using (var s = r.GetResponseStream()) using (var f = File.Create(to))
         {
             var b = new byte[1 << 17]; long done = 0, all = r.ContentLength; int n;

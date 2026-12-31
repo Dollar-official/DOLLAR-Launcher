@@ -1,4 +1,4 @@
-// BIG DOLLAR - the keyboard and mouse page: what each key of controls.ini does, by section, and setting one by pressing it.
+// Potato - the keyboard and mouse page: what each key of controls.ini does, by section, and setting one by pressing it.
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;

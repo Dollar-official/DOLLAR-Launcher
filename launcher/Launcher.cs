@@ -117,7 +117,7 @@ class Launcher
 
     public Launcher(bool direct)
     {
-        this.direct = direct; Win = (Window)XamlReader.Load(App.Resource("main.xaml")); Win.Icon = Image("bigdollar.png"); F<Image>("Logo").Source = Image("bigdollar.png"); F<Image>("OptLogo").Source = Image("bigdollar.png"); F<TextBlock>("RailVersion").Text = "Version " + App.Version; F<Border>("Hero").Background = Art();
+        this.direct = direct; Win = (Window)XamlReader.Load(App.Resource("main.xaml")); Win.Icon = Image("bigdollar.png"); F<Image>("Logo").Source = Image("bigdollar.png"); F<Image>("OptLogo").Source = Image("bigdollar.png"); F<Image>("UniLogo").Source = Image("bigdollar.png"); F<TextBlock>("RailVersion").Text = App.VersionLabel; F<Border>("Hero").Background = Art();
         chart = new Chart { Ink = B("Skin"), Line = B("Line"), Muted = B("Muted") }; F<Border>("ChartHost").Child = chart;
         F<Button>("Min").Click += delegate { Win.WindowState = WindowState.Minimized; };
         F<Button>("Max").Click += delegate { Win.WindowState = Win.WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized; };
@@ -130,8 +130,8 @@ class Launcher
         };
         foreach (var n in pages) { string p = n; F<RadioButton>("Nav" + n).Checked += delegate { Show(p); }; }
         toast.Tick += delegate { toast.Stop(); F<Border>("Toast").Visibility = Visibility.Collapsed; }; tick.Tick += delegate { ++ticks; if (ticks % 2 == 0 && !Running && Win.WindowState != WindowState.Minimized) UpdateTelemetry(); if (ticks % 5 == 0 || Running && !Game.Live.Loaded) Status(); if (ticks > 0 && ticks % 21600 == 0 && !updating && Release.Wanted) LookForUpdate(false); }; tick.Start();
-        Wire(); ready = true; Cards(); LoadProfiles(); UpdateOptBadge(); UpdateTelemetry(); F<ComboBox>("CardPick").SelectionChanged += delegate { Try(PickCard); }; Status(); Refresh(); Release.Tidy(); if (Release.From != null || !App.Quiet && Release.Wanted) Win.Loaded += delegate { LookForUpdate(false); ModsAtStart(); };
-        if (!App.Quiet && !direct && !Environment.GetCommandLineArgs().Any(a => a.StartsWith("--shots=") || a == "--opt-popup"))
+        Wire(); ready = true; Cards(); LoadProfiles(); UpdateOptBadge(); UpdateTelemetry(); F<ComboBox>("CardPick").SelectionChanged += delegate { Try(PickCard); }; Status(); Refresh(); Release.Tidy(); if (App.AutoCheckUpdatesOnStart && (Release.From != null || !App.Quiet && Release.Wanted)) Win.Loaded += delegate { LookForUpdate(false); ModsAtStart(); };
+        if (!App.Quiet && !direct && !Environment.GetCommandLineArgs().Any(a => a.StartsWith("--shots=") || a == "--opt-popup" || a == "--latency-popup" || a == "--perf-popup" || a == "--universal-popup"))
             Win.ContentRendered += delegate
             {
                 if (optStartChecked) return;
@@ -217,7 +217,7 @@ class Launcher
         else if (showUpToDate)
         {
             F<TextBlock>("UpdateText").Text = "YOU ARE UP TO DATE";
-            F<TextBlock>("UpdateNote").Text = "Version " + App.Version + "   ·   Channel: " + App.ReleaseChannel + "   ·   Status: " + updateStatus;
+            F<TextBlock>("UpdateNote").Text = "Version " + App.Version + "   ·   Status: " + updateStatus;
         }
 
         F<Grid>("UpdateBar").Visibility = updating || installing ? Visibility.Visible : Visibility.Collapsed;
@@ -232,15 +232,20 @@ class Launcher
         F<Button>("ListClose").Visibility = list || showUpToDate ? Visibility.Visible : Visibility.Collapsed;
         F<StackPanel>("UpdateList").Visibility = list ? Visibility.Visible : Visibility.Collapsed;
         F<Button>("UpdateBack").Visibility = Release.HasServer ? Visibility.Visible : Visibility.Collapsed;
-        F<Button>("GetUpdates").Content = "v" + App.Version + " · " + App.ReleaseChannel;
+        F<Button>("GetUpdates").Content = "v" + App.Version;
         F<Button>("UpdateCheck").Content = update != null ? "Update " + update.Version : "Check for updates";
         F<DockPanel>("RailUpdate").IsEnabled = !updating && !installing;
         F<Button>("Play").IsEnabled = !updating && !installing;
     }
     void OpenDiscord(bool announce = false)
     {
-        Try(() => OpenUrl(App.DiscordUrl));
-        if (announce) Toast("Opening BIG DOLLAR Discord community.");
+        string url = App.DiscordUrl;
+        App.Log("discord link click: " + url);
+        Try(() =>
+        {
+            OpenUrl(url);
+            if (announce) Toast("Opening BIG DOLLAR Discord: " + url);
+        });
     }
     /// Checks GitHub Releases (or custom --updates / update_url endpoint) completely in-app.
     void LookForUpdate(bool asked)
@@ -366,23 +371,56 @@ class Launcher
         Bind("OptMods", () => App.Get("potato", "mods_folder", "") != "", on => ModsSwitch(on)); Bind("ModsOn", () => App.Get("potato", "mods_folder", "") != "", on => ModsSwitch(on));
         Bind("OptIntro", () => App.Get("game", "skip_intro", "1") == "1", on => App.Put("game", "skip_intro", on ? "1" : "0"));
         var hud = GameSettings.Find("perf_overlay"); Bind("OptHud", () => (GameSettings.Get(hud) ?? "0") != "0", on => GameSettings.Set(hud, on ? "mini" : "0", Running));
+        Bind("OptBoost", () => SmartBoost.Mode != "off", on => { App.Put("game", "smart_boost", on ? "close" : "off"); if (!on) SmartBoost.End(); Toast(on ? "Smart boost is on. At the next start, open browsers are asked to close and other known apps rest until you stop playing." : "Smart boost is off."); });
 
         foreach (var g in Catalog.Groups) { var c = new RadioButton { Content = g, GroupName = "grp", Style = (Style)Application.Current.Resources["Side"], IsChecked = g == group }; string n = g; c.Click += delegate { group = n; F<TextBox>("Search").Text = ""; Settings(); }; F<StackPanel>("Chips").Children.Add(c); }
         F<TextBox>("Search").TextChanged += delegate { F<TextBlock>("SearchHint").Visibility = F<TextBox>("Search").Text == "" ? Visibility.Visible : Visibility.Collapsed; Settings(); };
         F<Button>("AutoSet").Click += delegate { Try(Automatic); }; F<Button>("AutoUndo").Click += delegate { Try(BackAgain); };
+        F<Button>("BtnFixLatency").Click += delegate { OpenLatencyDoctor(); };
+        F<Button>("BtnPerfMonitor").Click += delegate { OpenPerfMonitor(); };
         F<Button>("OptChangePlay").Click += delegate { OpenOptimizer(false); };
         F<Button>("OptBadge").Click += delegate { OpenOptimizer(false); };
         F<Button>("OptClose").Click += delegate { CloseOptimizer(optFirstRun); };
         F<Button>("OptSkip").Click += delegate { CloseOptimizer(optFirstRun); };
+        F<Button>("OptAutoMode").Click += delegate { SelectAutoMode(); };
+        F<Button>("OptOpenLatency").Click += delegate { F<Grid>("OptModal").Visibility = Visibility.Collapsed; OpenLatencyDoctor(); };
         F<Button>("OptApply").Click += delegate { ShowOptConfirm(); };
         F<Button>("OptConfirmNo").Click += delegate { SetOptConfirmVisible(false); };
         F<Button>("OptConfirmYes").Click += delegate { Try(ApplySelectedOptProfile); };
         F<Button>("OptRestorePrev").Click += delegate { Try(RestorePreviousOptConfig); };
-        foreach (var pid in new[] { OptProfileId.Optimized, OptProfileId.HighQuality, OptProfileId.Balanced, OptProfileId.SuperSmooth })
+        foreach (var pid in new[] { SmartProfileId.SuperSmooth, SmartProfileId.Balanced, SmartProfileId.HighQuality, SmartProfileId.LowEnd })
         {
             var captured = pid;
-            F<Border>("OptCard_" + Optimizer.KeyOf(pid)).MouseLeftButtonUp += delegate { SelectOptProfile(captured); };
+            F<Border>("OptCard_" + SmartProfiles.KeyOf(pid)).MouseLeftButtonUp += delegate { SelectOptProfile(captured, false); };
         }
+        F<Button>("LatClose").Click += delegate { F<Grid>("LatencyModal").Visibility = Visibility.Collapsed; };
+        F<Button>("LatCancel").Click += delegate { F<Grid>("LatencyModal").Visibility = Visibility.Collapsed; };
+        F<Button>("LatRescan").Click += delegate { HideLatResult(); RefreshLatencyDoctor(); };
+        F<Button>("LatOpenPerf").Click += delegate { F<Grid>("LatencyModal").Visibility = Visibility.Collapsed; OpenPerfMonitor(); };
+        F<Button>("LatResultClose").Click += delegate { HideLatResult(); };
+        F<Button>("LatApply").Click += delegate { ApplyLatencyFixes(); };
+        F<Button>("LatRestore").Click += delegate { Try(RestorePreviousOptConfig); };
+        F<Button>("BtnOptimizePc").Click += delegate { StartOptimizePcScan(); };
+        F<Button>("PcOptApproveCancel").Click += delegate { F<Border>("PcOptApprovalBox").Visibility = Visibility.Collapsed; };
+        F<Button>("PcOptApproveUserOnly").Click += delegate { ApplyOptimizePc(false); };
+        F<Button>("PcOptApproveAll").Click += delegate { ApplyOptimizePc(true); };
+        F<Button>("PcOptReportClose").Click += delegate { F<Border>("PcOptReportBox").Visibility = Visibility.Collapsed; };
+        F<Button>("PcOptRestore").Click += delegate { Try(RestorePcOptSettings); };
+        F<Button>("PerfClose").Click += delegate { ClosePerfMonitor(); };
+        F<Button>("PerfCloseBtn").Click += delegate { ClosePerfMonitor(); };
+        F<Button>("PerfRefresh").Click += delegate { RefreshPerfMonitor(); };
+        F<Button>("PerfOpenLatency").Click += delegate { ClosePerfMonitor(); OpenLatencyDoctor(); };
+        F<Button>("UniClose").Click += delegate { F<Grid>("UniversalModal").Visibility = Visibility.Collapsed; };
+        F<Button>("UniScan").Click += delegate { RunUniversalScan(); };
+        F<Button>("UniApply").Click += delegate { ApplyUniversalRecommended(); };
+        F<Button>("UniAutoBoost").Click += delegate { ToggleUniversalBoost(); };
+        F<Button>("UniBoostClose").Click += delegate { F<Border>("UniBoostBox").Visibility = Visibility.Collapsed; F<Border>("UniExtremeWarnBox").Visibility = Visibility.Collapsed; };
+        F<Button>("UniRunSmart").Click += delegate { F<Border>("UniExtremeWarnBox").Visibility = Visibility.Collapsed; ApplyUniversalBoost(false); };
+        F<Button>("UniRunExtreme").Click += delegate { ShowExtremeWarning(); };
+        F<Button>("UniExtremeCancel").Click += delegate { F<Border>("UniExtremeWarnBox").Visibility = Visibility.Collapsed; };
+        F<Button>("UniExtremeConfirm").Click += delegate { F<Border>("UniExtremeWarnBox").Visibility = Visibility.Collapsed; ApplyUniversalBoost(true); };
+        F<Button>("UniReportClose").Click += delegate { F<Border>("UniReportBox").Visibility = Visibility.Collapsed; };
+        F<Button>("UniRestore").Click += delegate { Try(RestoreUniversalOriginal); };
         F<Button>("Reset").Click += delegate { if (Closed() && Ask("Go back to the settings BIG DOLLAR has for your graphics card? Your current settings are kept in a backup file.")) Try(() => { GameSettings.Restore(); Settings(); Toast("The settings for your card are back."); }); };
         F<Button>("Import").Click += delegate { if (!Closed()) return; var d = new Microsoft.Win32.OpenFileDialog { Title = "Choose a settings file", Filter = "Settings (*.ini)|*.ini", InitialDirectory = SetsFolder() }; if (d.ShowDialog(Win) == true) Try(() => Bring(d.FileName)); };
         F<Button>("Export").Click += delegate { var d = new Microsoft.Win32.SaveFileDialog { Title = "Save your settings as a file", Filter = "Settings (*.ini)|*.ini", FileName = "BIG DOLLAR settings " + App.Name(App.Mode) + ".ini", InitialDirectory = SetsFolder() }; if (d.ShowDialog(Win) == true) Try(() => { GameSettings.Export(d.FileName); Toast("Settings saved. You can share the file: it has no folders or names of this PC in it."); }); };
@@ -410,7 +448,7 @@ class Launcher
         F<Button>("ProfileDel").Click += delegate { DeleteSelectedProfile(); };
         F<TextBox>("KeySearch").TextChanged += delegate { F<TextBlock>("KeySearchHint").Visibility = F<TextBox>("KeySearch").Text == "" ? Visibility.Visible : Visibility.Collapsed; Keys(); };
         F<Button>("PadRefresh").Click += delegate { F<TextBlock>("PadState").Text = Native.PadSummary(); };
-        F<Button>("PadSettings").Click += delegate { group = "Controls"; F<RadioButton>("NavSettings").IsChecked = true; };
+        F<Button>("PadSettings").Click += delegate { group = "Controller"; F<RadioButton>("NavSettings").IsChecked = true; };
         F<ComboBox>("CompareA").SelectionChanged += delegate { UpdateCompare(); };
         F<ComboBox>("CompareB").SelectionChanged += delegate { UpdateCompare(); };
         F<RadioButton>("AdvFast").IsChecked = true; foreach (var x in new[] { "AdvFast", "AdvMode" }) F<RadioButton>(x).Checked += delegate { Advanced(); };
@@ -482,6 +520,12 @@ class Launcher
         if (parts != null) { Warn("The upscaling files are still being fetched."); return; }
         if (!App.Quiet && !again && !partsAsked && Parts.Missing() != null) { GetParts(true); return; }
         if (!App.Quiet && !again && Parts.AnrMissing && !GetAnr()) return; if (!App.Quiet && !again && Parts.OptiMissing && !GetOpti()) return;
+        var nv = Hardware.Best(); var live = nv != null && nv.Nvidia ? Native.ReadCard() : null; string drv = live == null ? null : live.Driver;
+        if (!App.Quiet && !again && drv != null && drv.StartsWith("621.") && App.Get("potato", "driver_told", "") != drv)
+        {
+            App.Put("potato", "driver_told", drv); // once for each driver version
+            if (Ask("Your NVIDIA driver " + drv + " often crashes in this game. Of the PCs that sent reports, about one in three crashed inside a 621 driver, and far fewer with 617.\n\nOpen NVIDIA's download page now? Choose version 617.42 for your card there.\n\nNo: play now.")) { OpenUrl(DriverPage); return; }
+        }
         if (!App.Quiet && !again && App.Get("potato", "shader_memory", "") != "no")
         {
             // NVIDIA's driver ends the game with "device lost" (0x887A0005) once its memory for shaders, 512 MB as delivered, is full.
@@ -539,13 +583,15 @@ class Launcher
                 if (Game == g && ok) Native.ToFront(g.Window); App.Log("restarted game in front: " + ok); return;
             } await Task.Delay(250); }
     }
+    const string DriverPage = "https://www.nvidia.com/en-us/drivers/";
     void Over(string problem)
     {
-        bool mods = Game != null && Game.ModsSuspected; again |= Game != null && Game.Again; Game = null; Try(GameSettings.ApplyPending);
+        bool reset = Game != null && Game.DriverReset, mods = Game != null && Game.ModsSuspected; again |= Game != null && Game.Again; Game = null; Try(GameSettings.ApplyPending);
         if (again) { Play(false); again = false; if (Game != null) return; }
         if (direct && problem == null) { Win.Close(); return; }
         Status(); Refresh(); Win.Show(); Win.WindowState = WindowState.Normal; Win.Activate(); if (problem == null) return;
         Warn(problem + " Details are on the Sessions page."); if (App.Quiet) return;
+        if (reset) { if (Ask(problem + "\n\nStart the game again without extra frames, this one time? That leaves the card more memory and time. Your settings stay as they are.")) { Runner.Calm = true; Play(false); if (Game == null) Runner.Calm = false; } return; }
         if (!mods) { if (Ask(problem + "\n\nStart the game again?")) Play(false); return; }
         if (Ask(problem + "\n\nStart the game again without mods, this one time? If it does not crash then, a mod is the cause. Your mods stay installed.")) { Runner.NoMods = true; Play(false); if (Game == null) Runner.NoMods = false; }
     }
@@ -926,13 +972,21 @@ class Launcher
             if (cpuNow >= 0) parts2.Insert(0, "CPU " + cpuNow + "%");
             if (c != null) parts2.Add("GPU " + (c.HasUtil ? c.GpuPct + "% · " : "") + c.Heat + "°C · " + c.Clock + " MHz · VRAM " + c.UsedGb.ToString("0.0", inv2) + " / " + c.TotalGb.ToString("0.0", inv2) + " GB" + (c.Slowed ? " (thermal/power limit)" : ""));
             else if (gpu != null && !gpu.Nvidia) parts2.Add("GPU live sensors require NVIDIA NVML (AMD/Intel metrics unavailable via NVML).");
-            Head(host, "Live Telemetry");
-            add("Real-time PC snapshot", string.Join("   ·   ", parts2), c == null || !c.Slowed && c.Heat < 88, "Refresh", () => SystemPage());
+            Head(host, "Live Telemetry & Smart Optimization");
+            var smartBtns = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+            var bPerf = Btn("Perf Monitor", () => OpenPerfMonitor(), true); bPerf.Margin = new Thickness(0, 0, 8, 0);
+            var bLat = Btn("FIX LATENCY", () => OpenLatencyDoctor(), true); bLat.Margin = new Thickness(0, 0, 8, 0);
+            var bRef = Btn("Refresh", () => SystemPage(), true);
+            smartBtns.Children.Add(bPerf); smartBtns.Children.Add(bLat); smartBtns.Children.Add(bRef);
+            host.Children.Add(Line("Real-time PC snapshot", string.Join("   ·   ", parts2), c == null || !c.Slowed && c.Heat < 88 ? "Sprout" : "Skin", smartBtns));
+            var gdSys = StorageProbe.Probe(App.GameDir, "Game");
+            var cdSys = StorageProbe.Probe(App.CacheDir(App.Mode), "Cache");
+            add("Storage drives", "Game: " + gdSys.Summary + "   ·   Cache: " + cdSys.Summary, gdSys.IsSsd && cdSys.DriveOk, null, null);
         }
         Head(host, "Graphics card");
         if (gpu == null) add("Graphics card", "Windows did not show a graphics card. Update its driver.", false, null, null);
         else { add(gpu.Name, Hardware.About(gpu), gpu.Gb >= 5.2 && gpu.RayTracing && gpu.MeshShaders, null, null); }
-        if (c != null) { bool risky = c.Driver != null && c.Driver.StartsWith("621."); add("NVIDIA driver " + c.Driver, risky ? "Players report 616.92 and 617.42 as the most stable. Versions that start with 621 often crash or have frame generation problems." : "No known problem.", !risky, null, null); }
+        if (c != null) { bool risky = c.Driver != null && c.Driver.StartsWith("621."); add("NVIDIA driver " + c.Driver, risky ? "Players report 616.92 and 617.42 as the most stable. Versions that start with 621 often crash or have frame generation problems." : "No known problem.", !risky, risky ? "NVIDIA's driver page" : null, () => OpenUrl(DriverPage)); }
         if (gpu != null && gpu.Amd)
         {
             string v = Hardware.AmdDriver(); if (v != null) add("AMD driver " + v, "If crashes began with a new driver, go back to the one before. BIG DOLLAR has no list of good and bad AMD versions yet.", true, "AMD's driver page", () => OpenUrl("https://www.amd.com/en/support/download/drivers.html"));
@@ -940,7 +994,7 @@ class Launcher
         }
         Head(host, "Memory and drive"); add("Memory", ram.ToString("0", inv) + " GB of RAM.", ram > 15, null, null); add("Page file", page.ToString("0", inv) + " GB. The game wants 16 GB or more.", page >= 15, "Open Windows settings", () => Process.Start("SystemPropertiesPerformance.exe"));
         long free = Runner.FreeGb(App.Mode); add("Drive space", free + " GB free.", free >= 20, free >= 20 ? null : "Free up space", () => Process.Start("ms-settings:storagesense")); add("Free memory now", Native.FreeRam().ToString("0.0", inv) + " GB free. Using the most: " + Tools.Heavy() + ".", Native.FreeRam() >= 7, null, null); Head(host, "Files"); { bool there = File.Exists(App.GameExe); var gone = there ? GameFiles.Missing(false) : new List<string>(); var cut = there ? GameFiles.Short() : new List<string>(); add("Game files", !there ? "Not found. Choose the folder in Setup." : gone.Count > 0 ? "Missing: " + GameFiles.List(gone) + ". Copy the game again in full." : cut.Count > 0 ? "Smaller than they should be: " + GameFiles.List(cut) + ". The copy may not have finished." : "All game files are there.", there && gone.Count + cut.Count == 0, null, null); }
-        { string e = App.Mode, home = App.EngineDir(e), run = App.RunDir(e); var miss = new[] { App.EngineExe(e), Path.Combine(run, @"D3D12\D3D12Core.dll"), App.ShaderDir(e) }.Where(f => !File.Exists(f) && !Directory.Exists(f)).Select(Path.GetFileName).ToList(); add("Engine files", miss.Count == 0 ? "All files are there." : "Missing: " + string.Join(", ", miss), miss.Count == 0, null, null); }
+        { string e = App.Mode, home = App.EngineDir(e), run = App.RunDir(e); var miss = new[] { App.EngineExe(e), Path.Combine(run, @"D3D12\D3D12Core.dll"), App.ShaderDir(e) }.Where(f => !File.Exists(f) && !Directory.Exists(f)).Select(Path.GetFileName).ToList(); string ev = File.Exists(App.EngineExe(e)) ? (FileVersionInfo.GetVersionInfo(App.EngineExe(e)).FileVersion ?? "unknown") : "missing"; add("Engine files (larp.exe " + ev + ")", miss.Count == 0 ? "All files are there. BIG DOLLAR " + App.Version + " using Potato " + ev + " engine runtime." : "Missing: " + string.Join(", ", miss), miss.Count == 0, null, null); }
         { string miss = Parts.Missing(); add("Upscaling files", miss == null ? "All files for this card are there." : "Missing: " + miss + ".", miss == null, miss == null || parts != null ? null : "Get them", () => GetParts(false)); }
         var makers = FileMaker.All.Where(m => m.Here).ToList(); if (makers.Count > 0)
         {
@@ -953,12 +1007,21 @@ class Launcher
         bool pref; using (var k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\DirectX\UserGpuPreferences")) pref = k != null && (k.GetValue(App.EngineExe(App.Mode)) as string ?? "").Contains("GpuPreference=2");
         add("Graphics card choice", pref ? "Windows always runs the game on the fast card." : "Windows decides which graphics card to use.", pref, pref ? null : "Always use the fast card", () => { using (var k = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\DirectX\UserGpuPreferences")) k.SetValue(App.EngineExe(App.Mode), "GpuPreference=2;"); SystemPage(); });
         int wait = Hardware.DriverTime(); bool ours = App.Get("potato", "driver_time", "") == "1" && wait == 10;
+        bool boost = SmartBoost.Mode != "off"; add("Smart boost", (boost ? "On. " : "Off. ") + "While you play, the game goes before other programs, Windows runs at Best performance when plugged in, and known apps such as Discord, Spotify and game stores rest. Open browsers are asked to close, never forced, and stay closed. The rest is set back afterwards. The same switch is on the Play page.", true, boost ? "Turn off" : "Turn on", () => { F<CheckBox>("OptBoost").IsChecked = !boost; SystemPage(); });
         add("Time for the graphics driver", wait >= 8 ? "Windows gives the driver " + wait + " seconds before it resets it." : "Windows resets the driver when one piece of work takes over " + wait + " seconds. A small card can need longer in heavy scenes, and the reset closes the game (0x887A0005). 10 seconds can prevent that. Needs administrator approval and a restart of Windows.", true, ours ? "Back to 2 seconds" : wait >= 8 ? null : "Give it 10 seconds", () => Try(() =>
         {
             using (var p = Process.Start(new ProcessStartInfo("reg.exe", (ours ? "delete" : "add") + @" HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers /v TdrDelay " + (ours ? "" : "/t REG_DWORD /d 10 ") + "/f") { UseShellExecute = true, Verb = "runas", WindowStyle = ProcessWindowStyle.Hidden })) if (p != null) p.WaitForExit(15000);
             bool done = Hardware.DriverTime() == (ours ? 2 : 10); if (done) App.Put("potato", "driver_time", ours ? "" : "1"); SystemPage(); Toast(done ? "Changed. It counts after Windows has been restarted." : "Windows did not take the change.");
         }));
         if (c != null) add("NVIDIA shader memory", "Raising this can help when the game stops with a \"device lost\" error. Needs administrator approval.", true, "Set to 1 GB", () => Try(() => ShaderMemory()));
+        // Single unified entry at bottom of SYSTEM section (no clutter on Play page!)
+        Head(host, "UNIVERSAL GAME OPTIMIZER");
+        var uniBtn = Btn("OPEN OPTIMIZER", () => OpenUniversalOptimizer(), true);
+        uniBtn.Style = (Style)Application.Current.Resources["Primary"];
+        uniBtn.Padding = new Thickness(20, 8, 20, 8);
+        var uniCard = Line("UNIVERSAL GAME OPTIMIZER", "Complete GPU, graphics, shader and game performance optimization.", "Skin", uniBtn);
+        uniCard.BorderBrush = B("Skin");
+        host.Children.Add(uniCard);
     }
     string makersBusy;
     void MakersDone(string said) { makersBusy = null; if (F<DockPanel>("PageSystem").IsVisible) SystemPage(); if (said != null) Toast(said); }
@@ -1024,20 +1087,22 @@ class Launcher
     {
         var p = F<StackPanel>("SetupList"); p.Children.Clear(); Head(p, "Game");
         p.Children.Add(Line("Game folder", App.Shown(App.GameDir), File.Exists(App.GameExe) ? "Sprout" : "Beet", "Change", () => { var d = Folder("Choose the folder with game_scarlett_master.exe", App.GameDir); if (d == null) return; if (!File.Exists(Path.Combine(d, "game_scarlett_master.exe"))) { Toast("game_scarlett_master.exe is not in that folder."); return; } App.Put("potato", "game_folder", d); Setup(); Status(); }));
-        Head(p, "Smart PC Optimization");
+        Head(p, "Smart Game Optimization");
         {
             var pc = Optimizer.Detect();
-            string curKey = Optimizer.CurrentProfileKey;
-            string curLabel = Optimizer.ShortTitleOf(curKey);
+            var gd = StorageProbe.Probe(App.GameDir, "Game");
+            string curLabel = SmartProfiles.ActiveLabel();
+            bool hasCur = !string.IsNullOrEmpty(SmartProfiles.CurrentProfileKey);
             var btns = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-            btns.Children.Add(Btn("Change Settings", () => OpenOptimizer(false), true));
-            if (Optimizer.PreviousBackupDir != null)
+            btns.Children.Add(Btn("Smart Optimize", () => OpenOptimizer(false), true));
+            var btnLat = Btn("FIX LATENCY", () => OpenLatencyDoctor(), true); btnLat.Margin = new Thickness(8, 0, 0, 0); btns.Children.Add(btnLat);
+            if ((SmartProfiles.PreviousBackupDir ?? Optimizer.PreviousBackupDir) != null)
             {
                 var btnRest = Btn("Restore previous", () => Try(RestorePreviousOptConfig), true);
                 btnRest.Margin = new Thickness(8, 0, 0, 0);
                 btns.Children.Add(btnRest);
             }
-            p.Children.Add(Line("Optimization profile: " + curLabel, pc.GpuSummary + "  ·  " + pc.RamSummary + "  ·  " + pc.DisplaySummary, curKey != "" ? "Sprout" : "Skin", btns));
+            p.Children.Add(Line("Optimization profile: " + curLabel, pc.GpuSummary + "  ·  " + pc.RamSummary + "  ·  " + pc.DisplaySummary + "  ·  " + gd.Summary, hasCur ? "Sprout" : "Skin", btns));
         }
         Head(p, "Memory"); Pick(p, "Memory for streaming", "3072 is the lowest that kept autosave, the phone and the map working on a 4 GB card. When the game runs out it gets more for a while by itself.", "fast", "stream_budget", new[] { "3072", "3584", "4096", "auto" }, new[] { "3072 MB", "3584 MB", "4096 MB", "Automatic" });
         Pick(p, "Video memory limit", "The most video memory the game may use. Automatic takes what Windows allows, which is best for most cards. Lower it when you record or stream at the same time.", "game", "card_limit", new[] { "auto", "2816", "3072", "4096", "5120", "6144", "7168", "8192", "10240", "12288" }, new[] { "Automatic", "2816 MB", "3072 MB", "4096 MB", "5120 MB", "6144 MB", "7168 MB", "8192 MB", "10240 MB", "12288 MB" });
@@ -1047,7 +1112,7 @@ class Launcher
         Head(p, "Version, Updates & Discord");
         {
             string latestText = latestSeen != null ? latestSeen.Version : "—";
-            string verInfo = "Installed Version: " + App.Version + "   ·   Latest Available: " + latestText + "   ·   Channel: " + App.ReleaseChannel + "   ·   Status: " + updateStatus;
+            string verInfo = "Installed Version: " + App.Version + "   ·   Latest Available: " + latestText + "   ·   Status: " + updateStatus;
             p.Children.Add(Line("BIG DOLLAR Automatic Updates", verInfo, update != null ? "Warn" : "Sprout", "Check for updates", () => LookForUpdate(true)));
         }
         p.Children.Add(Line("BIG DOLLAR Discord", "Join the official community for support, announcements, and guides.", "Skin", "JOIN BIG DOLLAR DISCORD", () => OpenDiscord(true)));
@@ -1074,7 +1139,8 @@ class Launcher
                 p.Children.Add(Line("Restore point: " + Path.GetFileName(d), "Includes backed-up config files from this snapshot.", null, "Restore", () => { if (Closed() && Ask("Restore configuration from " + Path.GetFileName(d) + "? Your current files will be backed up first.")) Try(() => { ConfigSafety.Restore(d); Setup(); Status(); Toast("Configuration restored."); }); }));
             }
         }
-        p.Children.Add(Line("About", "BIG DOLLAR " + App.Version + " — Made by Dollar • Made by Ubaid Bilal. Tuned for cards with 4 GB and tested on an RTX 3050 laptop. Other cards get settings that should suit them. The engine is open source under the GPL-3.0 licence. Its authors and terms are in the licences folder, which has to stay with BIG DOLLAR if you share it. The width of the first-person view is from Native First Person by 0xAuro. The Mods tab can get Kerosene by ACDevkit and ViceHook by 0x000NULL, both under the MIT licence.", null, "Open licences", () => Open(Path.Combine(App.Root, "licences"))));
+        string engVer = File.Exists(App.EngineExe(App.Mode)) ? (FileVersionInfo.GetVersionInfo(App.EngineExe(App.Mode)).FileVersion ?? "unknown") : "missing";
+        p.Children.Add(Line("About", "BIG DOLLAR " + App.Version + " — Made by Dollar • Made by Ubaid Bilal. Engine runtime: larp.exe " + engVer + " (Potato 5.0.9/5.0.10 engine core). Tuned for cards with 4 GB and tested on an RTX 3050 laptop. The engine is open source under the GPL-3.0 licence. Its authors and terms are in the licences folder, which has to stay with BIG DOLLAR if you share it. The width of the first-person view is from Native First Person by 0xAuro. The Mods tab can get Kerosene by ACDevkit and ViceHook by 0x000NULL, both under the MIT licence.", null, "Open licences", () => Open(Path.Combine(App.Root, "licences"))));
     }
     void Head(StackPanel p, string text) { var t = T(text, "H2"); t.FontSize = 17; t.Margin = new Thickness(4, p.Children.Count == 0 ? 0 : 14, 0, 8); p.Children.Add(t); }
     static void Shortcut(string name, string args, string about) { dynamic sh = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell")); dynamic l = sh.CreateShortcut(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), name + ".lnk")); l.TargetPath = Path.Combine(App.Root, "BIG DOLLAR.exe"); l.Arguments = args; l.WorkingDirectory = App.Root; l.Description = about; l.Save(); }
@@ -1090,16 +1156,20 @@ class Launcher
         F<ListBox>("AdvRows").ItemsSource = App.Config.Items(e).Where(kv => kv.Key.Contains("_") && kv.Key == kv.Key.ToUpperInvariant()).Select(kv => new Pair { Label = kv.Key, Value = kv.Value, Changed = x => Try(() => App.Put(e, kv.Key, x)), ResetCommand = new Do(() => { App.Put(e, kv.Key, null); Advanced(); }) }).ToList();
     }
 
-    // ---- Smart PC Optimization popup & profile manager -----------------------
-    OptProfileId optSelected = OptProfileId.Optimized;
-    bool optFirstRun, optStartChecked;
+    // ---- Smart Game Optimization v5.9.3 (Modules 1–6) -----------------------
+    SmartProfileId smartSelected = SmartProfileId.Balanced;
+    SmartProfileId smartRecommended = SmartProfileId.Balanced;
+    bool smartAutoChosen, optFirstRun, optStartChecked;
+    string smartRecReason = "";
     PcProfile optPc;
-    List<OptPlan> optPlans;
+    StorageInfo optGameDisk, optCacheDisk;
+    List<SmartPlan> smartPlans;
+    LatencyReport lastLatency;
+    DispatcherTimer perfTimer;
 
     void UpdateOptBadge()
     {
-        string k = Optimizer.CurrentProfileKey;
-        F<Button>("OptBadge").Content = "Profile: " + Optimizer.ShortTitleOf(k);
+        F<Button>("OptBadge").Content = "Profile: " + SmartProfiles.ActiveLabel();
     }
 
     public void OpenOptimizer(bool firstRun, string reason = null)
@@ -1107,62 +1177,81 @@ class Launcher
         if (!Closed() && !firstRun) return;
         optFirstRun = firstRun;
         optPc = Optimizer.Detect(true);
-        optPlans = Optimizer.BuildAllPlans(optPc);
+        optGameDisk = StorageProbe.Probe(App.GameDir, "Game", true);
+        optCacheDisk = StorageProbe.Probe(App.CacheDir(App.Mode), "Cache", true);
+        smartPlans = SmartProfiles.BuildAllPlans(optPc, optGameDisk, optCacheDisk);
+        smartRecommended = SmartProfiles.RecommendProfile(optPc, optGameDisk, out smartRecReason);
         if (reason == null) reason = firstRun ? Optimizer.PopupReason(optPc) : "manual";
 
         bool hwChanged = reason == "hardware_changed";
         bool corrupted = reason == "corrupted_profile" || reason == "missing_signature";
-        bool existingFirst = reason == "first_feature_use";
 
-        F<TextBlock>("OptModalTitle").Text = hwChanged ? "Hardware Change Detected"
-            : corrupted ? "Review Optimization Settings"
-            : firstRun ? "Smart PC Optimization"
-            : "Change Optimization Settings";
+        F<TextBlock>("OptModalTitle").Text = hwChanged ? "Hardware Change Detected — v5.9.3"
+            : corrupted ? "Review Optimization Settings — v5.9.3"
+            : "Smart Game Optimization — v5.9.3";
 
         F<TextBlock>("OptModalSubtitle").Text = hwChanged
-            ? "Your PC hardware changed since your last setup — review or apply recommended game settings."
-            : corrupted
-                ? "Saved optimization settings were incomplete or unreadable. Pick a profile or keep your current settings."
-                : existingFirst
-                    ? "First time using Smart PC Optimization. Your existing settings stay untouched unless you apply a profile."
-                    : firstRun
-                        ? "BIG DOLLAR analysed your PC and recommends safe, tailored game settings. Choose a profile or keep your current settings."
-                        : "Switch your profile anytime. Previous settings are backed up automatically before applying.";
+            ? "Your PC hardware changed — review AUTO MODE or pick a safe hardware-aware profile."
+            : "Hardware-aware streaming, pop-in, road loading & frame-time profiles.";
 
         F<TextBlock>("OptTierPill").Text = optPc.Tier.ToUpperInvariant() + " TIER  ·  " + optPc.FormFactor.ToUpperInvariant();
         F<TextBlock>("OptCpu").Text = optPc.CpuSummary;
         F<TextBlock>("OptGpu").Text = optPc.GpuSummary;
         F<TextBlock>("OptRam").Text = optPc.RamSummary;
         F<TextBlock>("OptDisplay").Text = optPc.DisplaySummary;
-        F<TextBlock>("OptBottleneck").Text = "Weakest link: " + optPc.Bottleneck;
+        F<TextBlock>("OptStorage").Text = optGameDisk.Summary;
+
+        var inv = CultureInfo.InvariantCulture;
+        int cpuLive = Native.CpuPercent();
+        var nv = Native.ReadCard();
+        var sens = new List<string> { "CPU: " + (cpuLive >= 0 ? "[LIVE] " + cpuLive + "%" : "[UNAVAILABLE]") };
+        sens.Add("RAM: [LIVE] " + optPc.RamLoadPct + "% used");
+        if (nv != null)
+            sens.Add("GPU: [LIVE] " + (nv.HasUtil ? nv.GpuPct + "% · " : "") + nv.Heat + "°C · " + nv.UsedGb.ToString("0.0", inv) + "/" + nv.TotalGb.ToString("0.0", inv) + " GB" + (nv.Slowed ? " (throttled)" : ""));
+        else
+            sens.Add("GPU/Temp/VRAM: [UNAVAILABLE — NVML not present]");
+        F<TextBlock>("OptLiveSensors").Text = string.Join("   |   ", sens);
+
+        F<TextBlock>("OptBottleneck").Text = "AUTO MODE recommends: " + SmartProfiles.TitleOf(smartRecommended) + "  —  " + smartRecReason;
         F<TextBlock>("OptHwNotes").Text = optPc.Notes.Count > 0 ? string.Join("  ·  ", optPc.Notes) : "";
         F<TextBlock>("OptHwNotes").Visibility = optPc.Notes.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
 
-        string curKey = Optimizer.CurrentProfileKey;
-        bool validCur = Optimizer.IsValidProfileKey(curKey);
-        F<TextBlock>("OptActiveLabel").Text = validCur ? "Active: " + Optimizer.ShortTitleOf(curKey).ToUpperInvariant() : "No profile selected yet";
+        string curKey = SmartProfiles.CurrentProfileKey;
+        bool hasCur = !string.IsNullOrEmpty(curKey);
+        F<TextBlock>("OptActiveLabel").Text = hasCur ? "Active: " + SmartProfiles.ActiveLabel() : "Active: " + Optimizer.ShortTitleOf(Optimizer.CurrentProfileKey);
         F<Button>("OptSkip").Content = firstRun ? "Keep current settings" : "Cancel";
-        F<Button>("OptRestorePrev").Visibility = Optimizer.PreviousBackupDir != null ? Visibility.Visible : Visibility.Collapsed;
+        bool hasBackup = (SmartProfiles.PreviousBackupDir ?? Optimizer.PreviousBackupDir) != null;
+        F<Button>("OptRestorePrev").Visibility = hasBackup ? Visibility.Visible : Visibility.Collapsed;
 
-        foreach (var pl in optPlans)
+        foreach (var pl in smartPlans)
         {
             F<TextBlock>("OptPrev_" + pl.Key).Text = pl.PreviewLine;
             var curBadge = F<Border>("OptCur_" + pl.Key);
-            if (curBadge != null) curBadge.Visibility = validCur && string.Equals(curKey, pl.Key, StringComparison.OrdinalIgnoreCase) ? Visibility.Visible : Visibility.Collapsed;
+            if (curBadge != null) curBadge.Visibility = hasCur && string.Equals(curKey, pl.Key, StringComparison.OrdinalIgnoreCase) ? Visibility.Visible : Visibility.Collapsed;
+            var recBadge = F<Border>("OptRec_" + pl.Key);
+            if (recBadge != null) recBadge.Visibility = pl.Id == smartRecommended ? Visibility.Visible : Visibility.Collapsed;
         }
 
-        optSelected = validCur ? Optimizer.ParseId(curKey) : OptProfileId.Optimized;
+        smartAutoChosen = !hasCur || SmartProfiles.IsAutoMode;
+        smartSelected = hasCur ? SmartProfiles.ParseId(curKey) : smartRecommended;
         SetOptConfirmVisible(false);
-        SelectOptProfile(optSelected);
+        SelectOptProfile(smartSelected, smartAutoChosen);
         F<Grid>("OptModal").Visibility = Visibility.Visible;
         Win.Dispatcher.BeginInvoke(new Action(() => { F<Button>("OptApply").Focus(); }), DispatcherPriority.Input);
     }
 
-    void SelectOptProfile(OptProfileId id)
+    void SelectAutoMode()
     {
-        optSelected = id;
-        if (optPlans == null) return;
-        foreach (var pl in optPlans)
+        SelectOptProfile(smartRecommended, true);
+        Toast("AUTO MODE selected " + SmartProfiles.TitleOf(smartRecommended) + " for your detected hardware.");
+    }
+
+    void SelectOptProfile(SmartProfileId id, bool fromAuto)
+    {
+        smartSelected = id;
+        smartAutoChosen = fromAuto;
+        if (smartPlans == null) return;
+        foreach (var pl in smartPlans)
         {
             var card = F<Border>("OptCard_" + pl.Key);
             bool on = pl.Id == id;
@@ -1170,11 +1259,11 @@ class Launcher
             card.BorderThickness = new Thickness(on ? 2 : 1);
             card.Background = B(on ? "Tint" : "PanelDown");
         }
-        var sel = optPlans.First(x => x.Id == id);
-        F<TextBlock>("OptDetailTitle").Text = sel.Title + "  —  " + sel.ShortTag;
+        var sel = smartPlans.First(x => x.Id == id);
+        F<TextBlock>("OptDetailTitle").Text = sel.Title + (fromAuto ? "  (AUTO MODE)" : "") + "  —  " + sel.Tagline;
         F<TextBlock>("OptDetailDesc").Text = sel.Description;
         F<TextBlock>("OptDetailBullets").Text = string.Join("\n", sel.Highlights.Select(h => "•  " + h));
-        F<Button>("OptApply").Content = "APPLY " + sel.Title;
+        F<Button>("OptApply").Content = fromAuto ? "APPLY AUTO (" + sel.Title + ")" : "APPLY " + sel.Title;
         SetOptConfirmVisible(false);
     }
 
@@ -1187,14 +1276,14 @@ class Launcher
     void ShowOptConfirm()
     {
         if (!Closed() || prepare != null) return;
-        F<TextBlock>("OptConfirmText").Text = "Apply " + Optimizer.TitleOf(optSelected) + "? Your current configuration will be backed up first.";
+        F<TextBlock>("OptConfirmText").Text = "Apply " + SmartProfiles.TitleOf(smartSelected) + (smartAutoChosen ? " (AUTO MODE)" : "") + "? Your current configuration will be backed up first.";
         SetOptConfirmVisible(true);
     }
 
     void ApplySelectedOptProfile()
     {
         if (!Closed() || prepare != null) return;
-        var res = Optimizer.Apply(optSelected, optPc);
+        var res = SmartProfiles.Apply(smartSelected, smartAutoChosen, optPc, optGameDisk, optCacheDisk);
         ready = false;
         var rb = F<RadioButton>("Use" + App.Mode);
         if (rb != null) rb.IsChecked = true;
@@ -1207,7 +1296,7 @@ class Launcher
         if (F<ScrollViewer>("PageSetup").IsVisible) Setup();
         if (F<DockPanel>("PageSettings").IsVisible) Settings();
         string skipNote = res.SkippedKeys.Count > 0 ? " (" + res.SkippedKeys.Count + " unsupported skipped)" : "";
-        Toast(res.ProfileTitle + " applied — " + res.AppliedCount + " settings updated" + skipNote + ". Backup saved.");
+        Toast(res.ProfileTitle + " applied — " + res.AppliedGameKeys + " game + " + res.AppliedIniKeys + " launcher keys updated" + skipNote + ". Backup saved.");
     }
 
     void CloseOptimizer(bool dismissFirstRun)
@@ -1221,9 +1310,19 @@ class Launcher
     void RestorePreviousOptConfig()
     {
         if (!Closed() || prepare != null) return;
-        if (Optimizer.PreviousBackupDir == null) { Toast("No previous Smart Optimization backup found."); return; }
-        if (!Ask("Restore the configuration saved before the last Smart Optimization change?\n\nYour current files will be backed up first.")) return;
-        if (!Optimizer.RestorePrevious()) return;
+        if ((SmartProfiles.PreviousBackupDir ?? Optimizer.PreviousBackupDir) == null)
+        {
+            if (F<Grid>("LatencyModal").IsVisible) ShowLatResult("NO_CHANGE", "No previous backup found", "Apply a profile or safe fix first before restoring.");
+            Toast("No previous optimization backup found.");
+            return;
+        }
+        if (!Ask("Restore the configuration saved before the last Smart Optimization or Fix Latency change?\n\nYour current files will be backed up first.")) return;
+        if (!SmartProfiles.RestorePrevious())
+        {
+            if (F<Grid>("LatencyModal").IsVisible) ShowLatResult("FAILED", "Restore failed", "Could not restore files from the previous backup folder.");
+            Toast("Could not restore previous configuration.");
+            return;
+        }
         ready = false;
         var rb = F<RadioButton>("Use" + App.Mode);
         if (rb != null) rb.IsChecked = true;
@@ -1235,7 +1334,623 @@ class Launcher
         Refresh();
         if (F<ScrollViewer>("PageSetup").IsVisible) Setup();
         if (F<DockPanel>("PageSettings").IsVisible) Settings();
+        if (F<Grid>("LatencyModal").IsVisible)
+        {
+            RefreshLatencyDoctor();
+            ShowLatResult("SUCCESS", "Previous configuration restored", "Your settings were restored from the previous backup and diagnostics were refreshed.");
+        }
         Toast("Previous configuration restored.");
+    }
+
+    // ---- Module 3: Dedicated FIX LATENCY modal -------------------------------
+    bool latBusy;
+
+    void HideLatResult() { F<Border>("LatResultBanner").Visibility = Visibility.Collapsed; }
+
+    void ShowLatResult(string outcome, string title, string body)
+    {
+        string color = outcome == "SUCCESS" ? "Sprout" : outcome == "FAILED" ? "Beet" : "Warn";
+        F<Border>("LatResultBanner").BorderBrush = B(color);
+        F<Border>("LatResultBanner").Background = B(outcome == "FAILED" ? "BeetDark" : "Tint");
+        F<TextBlock>("LatResultTitle").Foreground = B(color);
+        F<TextBlock>("LatResultTitle").Text = title;
+        F<TextBlock>("LatResultBody").Text = body;
+        F<Border>("LatResultBanner").Visibility = Visibility.Visible;
+    }
+
+    public void OpenLatencyDoctor()
+    {
+        // Strictly separate from Performance Monitor & Smart Optimize modals
+        ClosePerfMonitor();
+        F<Grid>("OptModal").Visibility = Visibility.Collapsed;
+        F<Border>("LatProgressBox").Visibility = Visibility.Collapsed;
+        F<Border>("PcOptProgressBox").Visibility = Visibility.Collapsed;
+        F<Border>("PcOptApprovalBox").Visibility = Visibility.Collapsed;
+        F<Border>("PcOptReportBox").Visibility = Visibility.Collapsed;
+        F<Button>("PcOptRestore").Visibility = PcOptimizer.HasBackup ? Visibility.Visible : Visibility.Collapsed;
+        HideLatResult();
+        F<Grid>("LatencyModal").Visibility = Visibility.Visible;
+        RefreshLatencyDoctor();
+    }
+
+    // ---- One-Click OPTIMIZE MY PC (8-stage scan, approval, UAC, verify, report) ----
+    PcOptPlan lastPcOptPlan;
+    bool pcOptBusy;
+
+    void SetPcOptStage(int stage, string label)
+    {
+        F<Border>("PcOptProgressBox").Visibility = Visibility.Visible;
+        F<ProgressBar>("PcOptProgressBar").Value = stage;
+        F<TextBlock>("PcOptStageText").Text = "Stage " + stage + "/8 — " + label;
+        F<ScrollViewer>("LatScroll").ScrollToEnd();
+    }
+
+    async void StartOptimizePcScan()
+    {
+        if (pcOptBusy || latBusy) return;
+        pcOptBusy = true;
+        F<Button>("BtnOptimizePc").IsEnabled = false;
+        F<Border>("PcOptApprovalBox").Visibility = Visibility.Collapsed;
+        F<Border>("PcOptReportBox").Visibility = Visibility.Collapsed;
+        SetPcOptStage(1, "Scanning PC hardware, memory & storage...");
+
+        try
+        {
+            lastPcOptPlan = await Task.Run(() => PcOptimizer.Scan((st, msg) =>
+            {
+                Win.Dispatcher.BeginInvoke(new Action(() => SetPcOptStage(st, msg)));
+            }));
+        }
+        catch (Exception ex)
+        {
+            pcOptBusy = false;
+            F<Button>("BtnOptimizePc").IsEnabled = true;
+            F<Border>("PcOptProgressBox").Visibility = Visibility.Collapsed;
+            F<Border>("PcOptReportBox").BorderBrush = B("Beet");
+            F<TextBlock>("PcOptReportTitle").Foreground = B("Beet");
+            F<TextBlock>("PcOptReportTitle").Text = "✗ PC scan failed";
+            F<TextBlock>("PcOptReportBody").Text = ex.Message;
+            F<Border>("PcOptReportBox").Visibility = Visibility.Visible;
+            return;
+        }
+
+        await Task.Delay(120);
+        pcOptBusy = false;
+        F<Button>("BtnOptimizePc").IsEnabled = true;
+        F<Border>("PcOptProgressBox").Visibility = Visibility.Collapsed;
+
+        var p = lastPcOptPlan;
+        var sb = new System.Text.StringBuilder();
+        sb.AppendLine("Requirements detected: " + string.Join(" · ", p.RequirementsDetected.Take(4)));
+        if (p.Bottlenecks.Count > 0) sb.AppendLine("Bottlenecks: " + string.Join(" · ", p.Bottlenecks));
+        if (p.NonAdminActions.Count > 0)
+            sb.AppendLine("\nSafe non-admin optimizations (" + p.NonAdminActions.Count + "):\n" + string.Join("\n", p.NonAdminActions.Select(a => "  • [USER] " + a.Title + " (" + a.CurrentValue + " → " + a.TargetValue + ")")));
+        if (p.AdminActions.Count > 0)
+            sb.AppendLine("\nRequires administrator permission via Windows UAC (" + p.AdminActions.Count + "):\n" + string.Join("\n", p.AdminActions.Select(a => "  • [ADMIN] " + a.Title + " (" + a.CurrentValue + " → " + a.TargetValue + ")")));
+        if (p.AlreadyOptimal.Count > 0)
+            sb.AppendLine("\nAlready optimal (" + p.AlreadyOptimal.Count + "): " + string.Join(" · ", p.AlreadyOptimal));
+        if (p.ManualActions.Count > 0)
+            sb.AppendLine("\nManual actions (not auto-changed, " + p.ManualActions.Count + "):\n" + string.Join("\n", p.ManualActions.Select(m => "  → " + m.Title + ": " + m.ManualHint)));
+        if (p.TotalAutoCount == 0)
+            sb.AppendLine("\nAll supported automatic PC optimizations are already applied. Review any manual actions above.");
+
+        F<TextBlock>("PcOptApprovalTitle").Text = p.TotalAutoCount == 0 ? "Scan Complete — No Automatic Changes Needed" : "Review Planned PC Optimizations (" + p.NonAdminActions.Count + " non-admin, " + p.AdminActions.Count + " admin)";
+        F<TextBlock>("PcOptApprovalBody").Text = sb.ToString().TrimEnd();
+        F<Button>("PcOptApproveUserOnly").Visibility = p.NonAdminActions.Count > 0 && p.AdminActions.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        F<Button>("PcOptApproveAll").IsEnabled = p.TotalAutoCount > 0;
+        F<Button>("PcOptApproveAll").Content = p.AdminActions.Count > 0 ? "Apply All (Requests UAC)" : "Apply Safe Optimizations";
+        F<Border>("PcOptApprovalBox").Visibility = Visibility.Visible;
+        F<Button>("PcOptRestore").Visibility = PcOptimizer.HasBackup ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    async void ApplyOptimizePc(bool allowAdmin)
+    {
+        if (pcOptBusy || lastPcOptPlan == null) return;
+        pcOptBusy = true;
+        F<Border>("PcOptApprovalBox").Visibility = Visibility.Collapsed;
+        F<Button>("BtnOptimizePc").IsEnabled = false;
+        SetPcOptStage(5, allowAdmin && lastPcOptPlan.AdminActions.Count > 0 ? "Preparing & requesting UAC permission..." : "Applying non-admin optimizations...");
+        await Task.Delay(100);
+
+        PcOptResult res = null;
+        try
+        {
+            res = await Task.Run(() => PcOptimizer.Apply(lastPcOptPlan, allowAdmin, (st, msg) =>
+            {
+                Win.Dispatcher.BeginInvoke(new Action(() => SetPcOptStage(st, msg)));
+            }));
+        }
+        catch (Exception ex)
+        {
+            res = new PcOptResult { Outcome = "FAILED", Plan = lastPcOptPlan };
+            res.Failed.Add("Unexpected error: " + ex.Message);
+        }
+
+        SetPcOptStage(8, "Generating final verification report...");
+        await Task.Delay(150);
+        pcOptBusy = false;
+        F<Button>("BtnOptimizePc").IsEnabled = true;
+        F<Border>("PcOptProgressBox").Visibility = Visibility.Collapsed;
+        F<Button>("PcOptRestore").Visibility = PcOptimizer.HasBackup ? Visibility.Visible : Visibility.Collapsed;
+
+        string color = res.Outcome == "SUCCESS" ? "Sprout" : res.Outcome == "FAILED" ? "Beet" : "Warn";
+        F<Border>("PcOptReportBox").BorderBrush = B(color);
+        F<TextBlock>("PcOptReportTitle").Foreground = B(color);
+        F<TextBlock>("PcOptReportTitle").Text = res.Outcome == "SUCCESS" ? "✓ PC Optimization Complete — " + res.Applied.Count + " applied & verified"
+                                                : res.Outcome == "PARTIAL" ? "⚠ Partial Optimization — " + res.Applied.Count + " applied, " + res.NeedsPermissionSkipped.Count + " need permission, " + res.Failed.Count + " failed"
+                                                : res.Outcome == "FAILED" ? "✗ Optimization Failed"
+                                                : "ℹ No Automatic Changes Made";
+
+        var lines = new List<string>();
+        if (res.Applied.Count > 0) lines.Add("Applied & verified (" + res.Applied.Count + "):\n" + string.Join("\n", res.Applied.Select(x => "  ✓ " + x)));
+        if (res.NeedsPermissionSkipped.Count > 0) lines.Add("Requires permission / skipped (" + res.NeedsPermissionSkipped.Count + "):\n" + string.Join("\n", res.NeedsPermissionSkipped.Select(x => "  • " + x)));
+        if (res.Failed.Count > 0) lines.Add("Failed (" + res.Failed.Count + "):\n" + string.Join("\n", res.Failed.Select(x => "  ✗ " + x)));
+        if (res.Plan != null && res.Plan.AlreadyOptimal.Count > 0) lines.Add("Already optimal (" + res.Plan.AlreadyOptimal.Count + "): " + string.Join(" · ", res.Plan.AlreadyOptimal));
+        if (res.Manual.Count > 0) lines.Add("Recommended manual actions (" + res.Manual.Count + "):\n" + string.Join("\n", res.Manual.Select(x => "  → " + x)));
+        if (res.RebootNeeded) lines.Add("Note: Restart Windows once for TdrDelay change to take effect.");
+        if (!string.IsNullOrEmpty(res.BackupFile)) lines.Add("Original settings saved in logs\\pc-opt-backup.json — use 'Restore Previous PC Settings' anytime.");
+        F<TextBlock>("PcOptReportBody").Text = string.Join("\n\n", lines);
+        F<Border>("PcOptReportBox").Visibility = Visibility.Visible;
+        RefreshLatencyDoctor();
+        Toast(F<TextBlock>("PcOptReportTitle").Text);
+    }
+
+    void RestorePcOptSettings()
+    {
+        if (!PcOptimizer.HasBackup) { Toast("No previous PC optimization backup found."); return; }
+        if (!Ask("Restore the Windows/PC settings recorded before OPTIMIZE MY PC?\n\nIf power plan or TDR delay were changed, Windows may request UAC approval.")) return;
+        string msg;
+        bool ok = PcOptimizer.Restore(out msg);
+        F<Button>("PcOptRestore").Visibility = PcOptimizer.HasBackup ? Visibility.Visible : Visibility.Collapsed;
+        F<Border>("PcOptReportBox").BorderBrush = B(ok ? "Sprout" : "Beet");
+        F<TextBlock>("PcOptReportTitle").Foreground = B(ok ? "Sprout" : "Beet");
+        F<TextBlock>("PcOptReportTitle").Text = ok ? "✓ Previous PC settings restored" : "✗ Restore failed";
+        F<TextBlock>("PcOptReportBody").Text = msg;
+        F<Border>("PcOptReportBox").Visibility = Visibility.Visible;
+        RefreshLatencyDoctor();
+        Toast(msg);
+    }
+
+    void RefreshLatencyDoctor()
+    {
+        var pc = Optimizer.Detect(true);
+        var gd = StorageProbe.Probe(App.GameDir, "Game", true);
+        var cd = StorageProbe.Probe(App.CacheDir(App.Mode), "Cache", true);
+        lastLatency = LatencyDoctor.Diagnose(pc, gd, cd, Shaders.Ready(App.Mode), Shaders.Fresh(App.Mode));
+
+        F<TextBlock>("LatSubtitle").Text = "Diagnosis: " + lastLatency.IssueCount + " issue(s) · " + lastLatency.SafeFixCount + " auto-fix(es) pending · " + lastLatency.ManualOnlyNotes.Count + " manual action(s).";
+        var host = F<System.Windows.Controls.Primitives.UniformGrid>("LatItems"); host.Children.Clear();
+        foreach (var it in lastLatency.Items)
+        {
+            string dot = it.Status == "CRITICAL" ? "Beet" : it.Status == "WARN" ? "Warn" : it.Status == "OK" ? "Sprout" : "Muted";
+            string kindColor = it.FixKind == "AUTO-FIX" ? "Sprout" : it.FixKind == "MANUAL" ? "Warn" : "Muted";
+            var badge = new Border { Background = B(it.Status == "CRITICAL" ? "BeetDark" : "Tint"), BorderBrush = B(kindColor == "Muted" ? (dot == "Muted" ? "Line" : dot) : kindColor), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(2), Padding = new Thickness(7, 2, 7, 2), VerticalAlignment = VerticalAlignment.Top };
+            string pillText = it.FixKind == "AUTO-FIX" || it.FixKind == "MANUAL" || it.FixKind == "ALREADY SET" ? it.Status + " · " + it.FixKind : it.Status;
+            badge.Child = new TextBlock { Text = pillText, FontFamily = (FontFamily)Application.Current.Resources["Head"], FontSize = 9, Foreground = B(dot == "Muted" && kindColor == "Muted" ? "Muted" : "Text") };
+            var headRow = new DockPanel();
+            DockPanel.SetDock(badge, Dock.Right);
+            headRow.Children.Add(badge);
+            var titleRow = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+            titleRow.Children.Add(new System.Windows.Shapes.Ellipse { Width = 8, Height = 8, Fill = B(dot), Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center });
+            titleRow.Children.Add(new TextBlock { Text = it.Category, FontSize = 13.5, FontFamily = (FontFamily)Application.Current.Resources["Head"], Foreground = B("Text"), VerticalAlignment = VerticalAlignment.Center });
+            headRow.Children.Add(titleRow);
+            var body = new StackPanel();
+            body.Children.Add(headRow);
+            body.Children.Add(new TextBlock { Text = it.Headline, FontSize = 11.2, Foreground = B("SkinBright"), Margin = new Thickness(0, 3, 0, 2), TextWrapping = TextWrapping.Wrap });
+            var det = T(it.Detail, "Note"); det.FontSize = 10.7; body.Children.Add(det);
+            if (!string.IsNullOrEmpty(it.Action)) { var act = new TextBlock { Text = "→ " + it.Action, FontSize = 10.7, Foreground = B(it.FixKind == "MANUAL" ? "Warn" : "Text"), Margin = new Thickness(0, 2, 0, 0), TextWrapping = TextWrapping.Wrap }; body.Children.Add(act); }
+            var card = Card(body);
+            card.Padding = new Thickness(12, 6, 12, 6);
+            card.Margin = new Thickness(4, 0, 4, 5);
+            host.Children.Add(card);
+        }
+
+        if (lastLatency.SafeFixCount == 0)
+        {
+            string msg = lastLatency.AlreadySetNotes.Count > 0
+                ? "All safe automatic fixes are already applied (" + lastLatency.AlreadySetNotes.Count + " checked). "
+                : "No automatic configuration changes are pending. ";
+            if (lastLatency.ManualOnlyNotes.Count > 0)
+                msg += "Manual action(s) remaining: " + string.Join("  ·  ", lastLatency.ManualOnlyNotes);
+            F<TextBlock>("LatFixPreview").Text = msg;
+            F<Button>("LatApply").Content = lastLatency.AlreadySetNotes.Count > 0 ? "ALL SAFE FIXES APPLIED" : "NO AUTO FIXES NEEDED";
+            F<Button>("LatApply").IsEnabled = false;
+        }
+        else
+        {
+            var fixes = lastLatency.PendingFixes.Select(f => f.Key + ": " + f.OldValue + " → " + f.NewValue).ToList();
+            string msg = "Will back up your config first, then apply " + fixes.Count + " fix(es): " + string.Join("  ·  ", fixes);
+            if (lastLatency.ManualOnlyNotes.Count > 0)
+                msg += "\nManual-only (not auto-changed): " + string.Join("  ·  ", lastLatency.ManualOnlyNotes);
+            F<TextBlock>("LatFixPreview").Text = msg;
+            F<Button>("LatApply").Content = "APPLY SAFE FIX (" + fixes.Count + ")";
+            F<Button>("LatApply").IsEnabled = !Running && !latBusy;
+        }
+        F<Button>("LatRestore").Visibility = (SmartProfiles.PreviousBackupDir ?? Optimizer.PreviousBackupDir) != null ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    async void ApplyLatencyFixes()
+    {
+        if (latBusy) return;
+        if (!Closed()) { ShowLatResult("FAILED", "Cannot apply while game is running", "Close the game before applying latency fixes."); return; }
+        if (prepare != null) { ShowLatResult("FAILED", "Shaders are preparing", "Wait until shader preparation finishes before applying fixes."); return; }
+        if (lastLatency == null || lastLatency.SafeFixCount == 0)
+        {
+            ShowLatResult("NO_CHANGE", "No automatic fixes to apply", "All supported safe fixes are already applied. Review any yellow MANUAL items above for steps you can take yourself.");
+            return;
+        }
+
+        latBusy = true;
+        F<Button>("LatApply").IsEnabled = false;
+        F<Button>("LatRescan").IsEnabled = false;
+        F<Button>("LatRestore").IsEnabled = false;
+        HideLatResult();
+        F<Border>("LatProgressBox").Visibility = Visibility.Visible;
+        F<ProgressBar>("LatProgressBar").Value = 5;
+        F<TextBlock>("LatProgressText").Text = "Preparing safe fixes...";
+        await Task.Delay(120);
+
+        LatencyApplyResult res = null;
+        try
+        {
+            res = await Task.Run(() => LatencyDoctor.ApplySafeFixes(lastLatency, (step, total, label) =>
+            {
+                Win.Dispatcher.BeginInvoke(new Action(() =>
+                {
+                    F<ProgressBar>("LatProgressBar").Value = Math.Min(100, (double)step / Math.Max(1, total) * 100.0);
+                    F<TextBlock>("LatProgressText").Text = "[" + step + "/" + total + "] " + label;
+                }));
+            }));
+        }
+        catch (Exception ex)
+        {
+            res = new LatencyApplyResult { Outcome = "FAILED" };
+            res.Failed.Add("Unexpected error: " + ex.Message);
+            App.Log("ERROR apply latency: " + ex);
+        }
+
+        F<ProgressBar>("LatProgressBar").Value = 100;
+        F<TextBlock>("LatProgressText").Text = "Re-scanning diagnostics...";
+        await Task.Delay(180);
+
+        latBusy = false;
+        F<Border>("LatProgressBox").Visibility = Visibility.Collapsed;
+        F<Button>("LatRescan").IsEnabled = true;
+        F<Button>("LatRestore").IsEnabled = true;
+
+        UpdateOptBadge();
+        Status();
+        Refresh();
+        if (F<DockPanel>("PageSettings").IsVisible) Settings();
+        RefreshLatencyDoctor();
+
+        var lines = new List<string>();
+        if (res.Applied.Count > 0) lines.Add("Applied (" + res.Applied.Count + "): " + string.Join(" · ", res.Applied));
+        if (res.Failed.Count > 0) lines.Add("Failed (" + res.Failed.Count + "): " + string.Join(" · ", res.Failed));
+        if (res.ManualOnly.Count > 0) lines.Add("Cannot auto-fix (" + res.ManualOnly.Count + " manual): " + string.Join(" · ", res.ManualOnly));
+        if (!string.IsNullOrEmpty(res.BackupDir)) lines.Add("Backup saved: " + Path.GetFileName(res.BackupDir) + " (use Restore Previous Settings anytime).");
+
+        string title = res.Outcome == "SUCCESS" ? "✓ Applied " + res.Applied.Count + " safe fix(es) successfully"
+                     : res.Outcome == "PARTIAL" ? "⚠ Partial success — " + res.Applied.Count + " applied, " + res.Failed.Count + " failed"
+                     : res.Outcome == "FAILED" ? "✗ Fix failed — review details below"
+                     : "ℹ No changes made — all safe fixes were already applied";
+        ShowLatResult(res.Outcome, title, string.Join("\n", lines));
+        Toast(title);
+    }
+
+    // ---- Module 5: Performance Monitor modal (strictly separate!) ------------
+    public void OpenPerfMonitor()
+    {
+        // Strictly separate from FIX LATENCY & Smart Optimize modals
+        F<Grid>("LatencyModal").Visibility = Visibility.Collapsed;
+        F<Grid>("OptModal").Visibility = Visibility.Collapsed;
+        F<Grid>("PerfModal").Visibility = Visibility.Visible;
+        RefreshPerfMonitor();
+        if (perfTimer == null)
+        {
+            perfTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
+            perfTimer.Tick += delegate { if (F<Grid>("PerfModal").IsVisible) RefreshPerfMonitor(); };
+        }
+        perfTimer.Start();
+    }
+
+    void ClosePerfMonitor()
+    {
+        if (perfTimer != null) perfTimer.Stop();
+        F<Grid>("PerfModal").Visibility = Visibility.Collapsed;
+    }
+
+    void RefreshPerfMonitor()
+    {
+        var inv = CultureInfo.InvariantCulture;
+        var gd = StorageProbe.Probe(App.GameDir, "Game");
+        var cd = StorageProbe.Probe(App.CacheDir(App.Mode), "Cache");
+        var snap = PerfMonitor.Capture(Game, gd, cd);
+
+        F<TextBlock>("PerfFpsTag").Text = "LIVE / AVG FPS [" + snap.FpsSource + "]";
+        F<TextBlock>("PerfFrameTag").Text = "FRAME TIME & 1% LOW [" + snap.FpsSource + "]";
+        if (snap.FpsSource == "UNAVAILABLE")
+        {
+            F<TextBlock>("PerfFpsVal").Text = "N/A";
+            F<TextBlock>("PerfFpsSub").Text = "No game session log yet. Launch the game to measure real FPS.";
+            F<TextBlock>("PerfFrameVal").Text = "N/A";
+            F<TextBlock>("PerfFrameSub").Text = "1% low & frame time appear once gameplay samples are recorded.";
+        }
+        else
+        {
+            F<TextBlock>("PerfFpsVal").Text = snap.AvgFps.ToString("0.0", inv) + " FPS";
+            F<TextBlock>("PerfFpsSub").Text = (snap.FpsSource == "LIVE" ? "Live session average" : "Last recorded session average") + " (excludes FG)";
+            F<TextBlock>("PerfFrameVal").Text = snap.AvgMs.ToString("0.0", inv) + " ms";
+            F<TextBlock>("PerfFrameSub").Text = "1% low: " + snap.Low1Fps.ToString("0.0", inv) + " FPS · Longest spike: " + snap.LongestSpikeMs.ToString("0", inv) + " ms";
+        }
+
+        F<TextBlock>("PerfCpuTag").Text = snap.CpuPct >= 0 ? "CPU USAGE [LIVE] · TEMP [UNAVAILABLE]" : "CPU USAGE & TEMP [UNAVAILABLE]";
+        F<TextBlock>("PerfCpuVal").Text = snap.CpuPct >= 0 ? snap.CpuPct + "%" : "N/A";
+        F<TextBlock>("PerfCpuSub").Text = Environment.ProcessorCount + " threads · CPU Temp: Unavailable (no WMI/MSR sensor)";
+
+        if (snap.HasGpuSensors)
+        {
+            F<TextBlock>("PerfGpuTag").Text = "GPU USAGE & TEMP [LIVE]";
+            F<TextBlock>("PerfGpuVal").Text = (snap.HasGpuUtil ? snap.GpuPct + "%" : "—") + (snap.GpuTemp > 0 ? " · " + snap.GpuTemp + "°C" : "");
+            F<TextBlock>("PerfGpuSub").Text = snap.GpuClock + " MHz" + (snap.GpuSlowed ? " · Thermal/power limit ACTIVE" : " · NVIDIA NVML");
+            F<TextBlock>("PerfVramTag").Text = "VRAM USAGE [LIVE]";
+            F<TextBlock>("PerfVramVal").Text = snap.VramUsedGb.ToString("0.0", inv) + " / " + snap.VramTotalGb.ToString("0.0", inv) + " GB";
+            double vp = snap.VramTotalGb > 0 ? (snap.VramUsedGb / snap.VramTotalGb * 100.0) : 0;
+            F<TextBlock>("PerfVramSub").Text = vp.ToString("0", inv) + "% allocated · Stream budget: " + App.Get("fast", "stream_budget", "auto");
+        }
+        else
+        {
+            F<TextBlock>("PerfGpuTag").Text = "GPU USAGE & TEMP [UNAVAILABLE]";
+            F<TextBlock>("PerfGpuVal").Text = "N/A";
+            F<TextBlock>("PerfGpuSub").Text = "NVIDIA NVML sensor unavailable on this GPU/driver.";
+            F<TextBlock>("PerfVramTag").Text = "VRAM USAGE [UNAVAILABLE]";
+            F<TextBlock>("PerfVramVal").Text = "N/A";
+            F<TextBlock>("PerfVramSub").Text = "Live VRAM reading requires NVIDIA NVML.";
+        }
+
+        F<TextBlock>("PerfRamVal").Text = snap.RamUsedGb.ToString("0.0", inv) + " / " + snap.RamTotalGb.ToString("0.0", inv) + " GB";
+        F<TextBlock>("PerfRamSub").Text = snap.RamPct + "% used · " + snap.RamFreeGb.ToString("0.0", inv) + " GB free";
+
+        F<TextBlock>("PerfStutterTag").Text = "STUTTERS, SPIKES & STREAMING [" + snap.FpsSource + "]";
+        F<TextBlock>("PerfStutterVal").Text = snap.FpsSource == "UNAVAILABLE" ? "No frame-spike data yet · " + snap.RefusalCount + " streaming refusal(s)" : snap.Stutters50ms + " spike(s) ≥50ms · " + snap.Stutters100ms + " severe ≥100ms";
+        F<TextBlock>("PerfStutterSub").Text = "Streaming memory refusals: " + snap.RefusalCount + " · Shaders remaining: " + snap.ShadersLeft + " · Drive: " + gd.Summary;
+
+        F<TextBlock>("PerfTopApps").Text = MemoryAdvisor.TopAppsSummary(5);
+        F<TextBlock>("PerfWarnings").Text = snap.Warnings.Count == 0
+            ? "✓ No active memory, VRAM, thermal, or streaming warnings detected."
+            : string.Join("\n", snap.Warnings.Select(w => "⚠  " + w));
+    }
+
+    // ---- UNIVERSAL GAME OPTIMIZER (One unified modal launched from SYSTEM) ----
+    UniReport lastUniReport;
+    bool uniBusy;
+
+    public void OpenUniversalOptimizer()
+    {
+        ClosePerfMonitor();
+        F<Grid>("LatencyModal").Visibility = Visibility.Collapsed;
+        F<Grid>("OptModal").Visibility = Visibility.Collapsed;
+        F<Border>("UniBoostBox").Visibility = Visibility.Collapsed;
+        F<Border>("UniExtremeWarnBox").Visibility = Visibility.Collapsed;
+        F<Border>("UniReportBox").Visibility = Visibility.Collapsed;
+        F<Button>("UniRestore").IsEnabled = UniversalOptimizer.HasBackup;
+        F<Grid>("UniversalModal").Visibility = Visibility.Visible;
+        RunUniversalScan();
+    }
+
+    void SetUniProgress(int pct, string msg)
+    {
+        F<Border>("UniProgressBox").Visibility = Visibility.Visible;
+        F<ProgressBar>("UniProgressBar").Value = Math.Max(0, Math.Min(100, pct));
+        F<TextBlock>("UniProgressText").Text = msg;
+    }
+
+    async void RunUniversalScan(HashSet<string> fixedIds = null)
+    {
+        if (uniBusy) return;
+        uniBusy = true;
+        F<Button>("UniScan").IsEnabled = false;
+        F<Button>("UniApply").IsEnabled = false;
+        F<Button>("UniAutoBoost").IsEnabled = false;
+        SetUniProgress(10, "Scanning PC hardware, GPU, VRAM & CPU...");
+        await Task.Delay(80);
+
+        try
+        {
+            lastUniReport = await Task.Run(() => UniversalOptimizer.Scan((pct, msg) =>
+            {
+                Win.Dispatcher.BeginInvoke(new Action(() => SetUniProgress(pct, msg)));
+            }));
+        }
+        catch (Exception ex)
+        {
+            uniBusy = false;
+            F<Border>("UniProgressBox").Visibility = Visibility.Collapsed;
+            F<Button>("UniScan").IsEnabled = true;
+            ShowUniReport("FAILED", "✗ Scan failed", ex.Message);
+            return;
+        }
+
+        await Task.Delay(100);
+        uniBusy = false;
+        F<Border>("UniProgressBox").Visibility = Visibility.Collapsed;
+        F<Button>("UniScan").IsEnabled = true;
+        F<Button>("UniAutoBoost").IsEnabled = true;
+        F<Button>("UniRestore").IsEnabled = UniversalOptimizer.HasBackup;
+
+        RenderUniversalSections(fixedIds);
+        int recCount = lastUniReport.Recommended.Count;
+        F<Button>("UniApply").IsEnabled = recCount > 0 && !Running;
+        F<Button>("UniApply").Content = recCount > 0 ? "APPLY RECOMMENDED OPTIMIZATION (" + recCount + ")" : "RECOMMENDED ALREADY APPLIED";
+        F<TextBlock>("UniPlanLine").Text = "Scan complete — " + recCount + " recommended change(s) · Smart Boost: " + lastUniReport.SmartBoostActions.Count + " · Extreme Boost: " + lastUniReport.ExtremeBoostActions.Count + " supported action(s) · " + lastUniReport.ManualNotes.Count + " manual note(s).";
+        int extExtra = lastUniReport.ExtremeBoostActions.Count(a => a.ExtremeOnly);
+        F<TextBlock>("UniSmartDesc").Text = lastUniReport.SmartBoostActions.Count > 0
+            ? "Safe hardware-aware tuning (" + lastUniReport.SmartBoostActions.Count + " action(s)): GPU preference, Game Mode, async residency, present queue, Reflex & bottleneck relief."
+            : (lastUniReport.HasPerformanceProblem
+                ? "All safe toggles already set — YET bottlenecks remain (" + string.Join(", ", lastUniReport.SmartBottlenecks.Take(2)) + "). Consider EXTREME BOOST."
+                : "All safe hardware-aware settings are already enabled.");
+        F<TextBlock>("UniExtremeDesc").Text = !string.IsNullOrEmpty(lastUniReport.ExtremeUnavailableReason)
+            ? lastUniReport.ExtremeUnavailableReason
+            : "Deeper supported tuning (" + lastUniReport.ExtremeBoostActions.Count + " action(s), +" + extExtra + " beyond SMART BOOST): extreme VRAM/UI/AF/crowd/shadow/LOD tuning & optional UAC power/TDR. No overclocking.";
+    }
+
+    void RenderUniversalSections(HashSet<string> fixedIds)
+    {
+        var host = F<System.Windows.Controls.Primitives.UniformGrid>("UniSections");
+        host.Children.Clear();
+        if (lastUniReport == null) return;
+        foreach (var sec in lastUniReport.Sections)
+        {
+            string st = (fixedIds != null && fixedIds.Contains(sec.Id)) ? "FIXED" : sec.Status;
+            string color = st == "HEALTHY" || st == "FIXED" ? "Sprout" : st == "WARNING" ? "Beet" : st == "NEEDS OPTIMIZATION" ? "Warn" : "Muted";
+            var badge = new Border { Background = B(st == "WARNING" ? "BeetDark" : "Tint"), BorderBrush = B(color), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(2), Padding = new Thickness(7, 2, 7, 2), VerticalAlignment = VerticalAlignment.Top };
+            badge.Child = new TextBlock { Text = st, FontFamily = (FontFamily)Application.Current.Resources["Head"], FontSize = 9, Foreground = B(color == "Muted" ? "Muted" : "Text") };
+            var head = new DockPanel();
+            DockPanel.SetDock(badge, Dock.Right);
+            head.Children.Add(badge);
+            var title = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+            title.Children.Add(new System.Windows.Shapes.Ellipse { Width = 8, Height = 8, Fill = B(color), Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center });
+            title.Children.Add(new TextBlock { Text = sec.Title, FontSize = 13.5, FontFamily = (FontFamily)Application.Current.Resources["Head"], Foreground = B("Text"), VerticalAlignment = VerticalAlignment.Center });
+            head.Children.Add(title);
+            var body = new StackPanel();
+            body.Children.Add(head);
+            body.Children.Add(new TextBlock { Text = sec.Headline, FontSize = 11.2, Foreground = B("SkinBright"), Margin = new Thickness(0, 4, 0, 2), TextWrapping = TextWrapping.Wrap });
+            var det = T(sec.Detail, "Note"); det.FontSize = 10.6; body.Children.Add(det);
+            if (!string.IsNullOrEmpty(sec.ActionNote)) { var act = new TextBlock { Text = "→ " + sec.ActionNote, FontSize = 10.6, Foreground = B(st == "WARNING" || st == "NEEDS OPTIMIZATION" ? "Warn" : "Text"), Margin = new Thickness(0, 3, 0, 0), TextWrapping = TextWrapping.Wrap }; body.Children.Add(act); }
+            var card = Card(body);
+            card.Padding = new Thickness(13, 8, 13, 8);
+            card.Margin = new Thickness(4, 0, 4, 7);
+            host.Children.Add(card);
+        }
+    }
+
+    void ShowUniReport(string outcome, string title, string body)
+    {
+        string color = outcome == "SUCCESS" ? "Sprout" : outcome == "FAILED" ? "Beet" : "Warn";
+        F<Border>("UniReportBox").BorderBrush = B(color);
+        F<Border>("UniReportBox").Background = B(outcome == "FAILED" ? "BeetDark" : "Tint");
+        F<TextBlock>("UniReportTitle").Foreground = B(color);
+        F<TextBlock>("UniReportTitle").Text = title;
+        F<TextBlock>("UniReportBody").Text = body;
+        F<Border>("UniReportBox").Visibility = Visibility.Visible;
+        F<ScrollViewer>("UniScroll").ScrollToTop();
+    }
+
+    void ToggleUniversalBoost()
+    {
+        var box = F<Border>("UniBoostBox");
+        bool show = box.Visibility != Visibility.Visible;
+        box.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+        F<Border>("UniExtremeWarnBox").Visibility = Visibility.Collapsed;
+        if (show) F<ScrollViewer>("UniScroll").ScrollToEnd();
+    }
+
+    void ShowExtremeWarning()
+    {
+        F<TextBlock>("UniExtremeWarnText").Text = UniversalOptimizer.ExtremeWarning;
+        F<Border>("UniExtremeWarnBox").Visibility = Visibility.Visible;
+        F<ScrollViewer>("UniScroll").ScrollToEnd();
+    }
+
+    void ApplyUniversalRecommended()
+    {
+        if (lastUniReport == null) return;
+        ExecuteUniversalApply(lastUniReport.Recommended, "Recommended Optimization", false);
+    }
+
+    void ApplyUniversalBoost(bool extreme)
+    {
+        if (lastUniReport == null) return;
+        var list = extreme ? lastUniReport.ExtremeBoostActions : lastUniReport.SmartBoostActions;
+        bool hasAdmin = list.Any(a => a.NeedsAdmin);
+        bool allowAdmin = false;
+        if (hasAdmin)
+            allowAdmin = Ask("EXTREME BOOST includes administrator-only Windows changes:\n\n" + string.Join("\n", list.Where(a => a.NeedsAdmin).Select(a => "• " + a.Key + ": " + a.OldValue + " → " + a.NewValue)) + "\n\nRequest standard Windows UAC approval? (Choosing No applies only safe non-admin optimizations.)");
+        F<Border>("UniBoostBox").Visibility = Visibility.Collapsed;
+        ExecuteUniversalApply(list, extreme ? "EXTREME BOOST" : "SMART BOOST", allowAdmin);
+    }
+
+    async void ExecuteUniversalApply(List<UniAction> actions, string label, bool allowAdmin)
+    {
+        if (uniBusy) return;
+        if (!Closed()) { ShowUniReport("FAILED", "✗ Close the game first", "Changes cannot be applied while the game is running."); return; }
+        if (prepare != null) { ShowUniReport("FAILED", "✗ Shaders are preparing", "Wait until shader preparation completes."); return; }
+        if (actions == null || actions.Count == 0)
+        {
+            ShowUniReport("NO_CHANGE", "ℹ No changes needed — " + label, "All supported settings for this mode are already optimized on this PC.");
+            return;
+        }
+
+        uniBusy = true;
+        F<Button>("UniApply").IsEnabled = false;
+        F<Button>("UniScan").IsEnabled = false;
+        F<Button>("UniAutoBoost").IsEnabled = false;
+        SetUniProgress(10, "Applying " + label + "...");
+        await Task.Delay(90);
+
+        UniApplyResult res = null;
+        try
+        {
+            res = await Task.Run(() => UniversalOptimizer.Apply(lastUniReport, actions, label, allowAdmin, (pct, msg) =>
+            {
+                Win.Dispatcher.BeginInvoke(new Action(() => SetUniProgress(pct, msg)));
+            }));
+        }
+        catch (Exception ex)
+        {
+            res = new UniApplyResult { Outcome = "FAILED", ModeLabel = label };
+            res.Failed.Add("Unexpected error: " + ex.Message);
+        }
+
+        uniBusy = false;
+        F<Border>("UniProgressBox").Visibility = Visibility.Collapsed;
+        F<Button>("UniScan").IsEnabled = true;
+        F<Button>("UniAutoBoost").IsEnabled = true;
+        F<Button>("UniRestore").IsEnabled = UniversalOptimizer.HasBackup;
+
+        UpdateOptBadge();
+        Status();
+        Refresh();
+        if (F<DockPanel>("PageSettings").IsVisible) Settings();
+
+        var lines = new List<string>();
+        if (res.Applied.Count > 0) lines.Add("Applied & verified (" + res.Applied.Count + "): " + string.Join(" · ", res.Applied));
+        if (res.NeedsPermission.Count > 0) lines.Add("Needs admin permission / declined (" + res.NeedsPermission.Count + "): " + string.Join(" · ", res.NeedsPermission));
+        if (res.Skipped.Count > 0) lines.Add("Skipped (" + res.Skipped.Count + "): " + string.Join(" · ", res.Skipped));
+        if (res.Failed.Count > 0) lines.Add("Failed (" + res.Failed.Count + "): " + string.Join(" · ", res.Failed));
+        if (res.Manual.Count > 0) lines.Add("Manual recommendations: " + string.Join(" · ", res.Manual));
+        if (res.RemainingWarnings.Count > 0) lines.Add("Remaining warnings: " + string.Join(" · ", res.RemainingWarnings));
+        if (res.RebootNeeded) lines.Add("Restart Windows once for TdrDelay change to take effect.");
+        if (!string.IsNullOrEmpty(res.BackupDir)) lines.Add("Backup saved: " + Path.GetFileName(res.BackupDir) + " (use RESTORE ORIGINAL SETTINGS anytime).");
+
+        string title = res.Outcome == "SUCCESS" ? "✓ " + label + " applied (" + res.Applied.Count + " change(s))"
+                     : res.Outcome == "PARTIAL" ? "⚠ " + label + " partially applied (" + res.Applied.Count + " applied, " + res.Failed.Count + " failed, " + res.NeedsPermission.Count + " need permission)"
+                     : res.Outcome == "FAILED" ? "✗ " + label + " failed"
+                     : "ℹ No changes made — " + label;
+        await Task.Delay(50);
+        RunUniversalScan(res.FixedSections);
+        ShowUniReport(res.Outcome, title, string.Join("\n", lines));
+        Toast(title);
+    }
+
+    void RestoreUniversalOriginal()
+    {
+        if (!UniversalOptimizer.HasBackup) { ShowUniReport("NO_CHANGE", "ℹ No backup found", "Apply an optimization first before restoring."); return; }
+        if (!Ask("Restore original settings saved before Universal Game Optimizer changed them?\n\nIf power plan or TDR delay were changed, Windows may request UAC approval.")) return;
+        string msg;
+        bool ok = UniversalOptimizer.Restore(out msg);
+        ready = false;
+        var rb = F<RadioButton>("Use" + App.Mode);
+        if (rb != null) rb.IsChecked = true;
+        ready = true;
+        UpdateOptBadge();
+        Status();
+        Refresh();
+        if (F<DockPanel>("PageSettings").IsVisible) Settings();
+        F<Button>("UniRestore").IsEnabled = UniversalOptimizer.HasBackup;
+        RunUniversalScan();
+        ShowUniReport(ok ? "SUCCESS" : "FAILED", ok ? "✓ Original settings restored" : "✗ Restore failed", msg);
+        Toast(msg);
     }
 
     public async void Shots(string dir)
@@ -1243,6 +1958,12 @@ class Launcher
         Directory.CreateDirectory(dir); var root = F<Border>("Frame");
         foreach (var n in pages) { F<RadioButton>("Nav" + n).IsChecked = true; await Task.Delay(n == "Play" || n == "Logs" || n == "Shaders" ? 2500 : 700); Save(root, B("Soil"), Path.Combine(dir, n + ".png")); }
         F<RadioButton>("NavPlay").IsChecked = true; F<ScrollViewer>("PagePlay").ScrollToVerticalOffset(480); await Task.Delay(400); Save(root, B("Soil"), Path.Combine(dir, "Play middle.png")); F<ScrollViewer>("PagePlay").ScrollToEnd(); await Task.Delay(700); Save(root, B("Soil"), Path.Combine(dir, "Play end.png"));
+        F<ScrollViewer>("PagePlay").ScrollToTop(); await Task.Delay(300);
+        OpenOptimizer(false); await Task.Delay(500); Save(root, B("Soil"), Path.Combine(dir, "SmartOpt.png")); CloseOptimizer(false);
+        OpenLatencyDoctor(); await Task.Delay(500); Save(root, B("Soil"), Path.Combine(dir, "FixLatency.png")); F<Grid>("LatencyModal").Visibility = Visibility.Collapsed;
+        OpenPerfMonitor(); await Task.Delay(500); Save(root, B("Soil"), Path.Combine(dir, "PerfMonitor.png")); ClosePerfMonitor();
+        F<RadioButton>("NavSystem").IsChecked = true; F<ScrollViewer>("PagePlay").ScrollToTop(); await Task.Delay(400);
+        OpenUniversalOptimizer(); await Task.Delay(900); Save(root, B("Soil"), Path.Combine(dir, "UniversalOpt.png")); F<Grid>("UniversalModal").Visibility = Visibility.Collapsed;
         F<RadioButton>("NavSettings").IsChecked = true; foreach (var g in Catalog.Groups) { group = g; Settings(); await Task.Delay(300); Save(root, B("Soil"), Path.Combine(dir, "Settings " + g + ".png")); }
         F<TextBox>("Search").Text = "texture"; await Task.Delay(600); Save(root, B("Soil"), Path.Combine(dir, "Search.png"));
         Win.Close();

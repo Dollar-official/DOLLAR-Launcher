@@ -1,6 +1,6 @@
-// BIG DOLLAR - program start.
-//   BIG DOLLAR.exe            opens the launcher
-//   BIG DOLLAR.exe --play     goes straight into the game
+// Potato - program start.
+//   Potato.exe            opens the launcher
+//   Potato.exe --play     goes straight into the game
 // Also: --mode=performance|balanced|high|ultra and --set:section.key=value for one run, --check prints what would be started,
 // --page=Name opens a page, --shots=folder saves a picture of every page and closes, --no-backup, --quiet.
 using System;
@@ -15,12 +15,12 @@ using System.Windows.Markup;
 using System.Windows.Media;
 using System.Windows.Threading;
 
-[assembly: AssemblyTitle("BIG DOLLAR")]
+[assembly: AssemblyTitle("BIG DOLLAR v5.9.3")]
 [assembly: AssemblyCompany("Ubaid Bilal")]
-[assembly: AssemblyFileVersion("5.9.1.0")]
-[assembly: AssemblyProduct("BIG DOLLAR")]
-[assembly: AssemblyDescription("BIG DOLLAR launcher — Made by Dollar | Made by Ubaid Bilal")]
-[assembly: AssemblyVersion("5.9.1.0")]
+[assembly: AssemblyFileVersion("5.9.3.0")]
+[assembly: AssemblyProduct("BIG DOLLAR v5.9.3")]
+[assembly: AssemblyDescription("BIG DOLLAR v5.9.3 — Made by Dollar | Made by Ubaid Bilal")]
+[assembly: AssemblyVersion("5.9.3.0")]
 
 static class Program
 {
@@ -31,7 +31,7 @@ static class Program
         using (var one = new Mutex(true, "BigDollar-5-starter", out created))
         using (var show = new EventWaitHandle(false, EventResetMode.AutoReset, "BigDollar-5-show"))
         {
-            if (!created && !check && !args.Any(a => a.StartsWith("--shots=") || a.StartsWith("--engine="))) { show.Set(); return 0; } // a second start brings the first one to the front
+            if (!created && !check && !args.Any(a => a.StartsWith("--shots=") || a.StartsWith("--engine=") || a == "--smart-sim" || a == "--smart-check" || a == "--smart-self-test" || a == "--test-latency-flows" || a == "--pc-opt-scan" || a == "--universal-scan" || a == "--universal-self-test")) { show.Set(); return 0; } // a second start brings the first one to the front
             try
             {
                 string ini = Path.Combine(App.Root, "potato.ini"); if (!File.Exists(ini)) throw new FileNotFoundException("potato.ini is missing. It must be next to BIG DOLLAR.exe.\n\nPlease run BIG DOLLAR.exe from the complete portable folder (with potato.ini, controls.ini, and defaults\\).");
@@ -49,7 +49,7 @@ static class Program
                     if (a.StartsWith("--card=")) { Hardware.Pretend(a.Substring(7)); once = true; } // tries the settings of another card: name;maker;GB;ray tracing
                 }
                 if (once) App.Config.Path = Path.Combine(App.LogsDir, "one-run.ini"); // options for one run never reach potato.ini
-                App.Upgrade();
+                App.Upgrade(); if (System.Diagnostics.Process.GetProcessesByName("larp").Length == 0) SmartBoost.PowerBack(); // BIG DOLLAR was ended during a game
                 Catalog.Load(); GameSettings.Load();
                 if (args.Contains("--fit") && once && Hardware.Best() != null) Hardware.Fit(Hardware.Best());
                 var bring = args.FirstOrDefault(a => a.StartsWith("--import=")); if (bring != null) { var left = new System.Collections.Generic.List<string>(); int n = GameSettings.Import(bring.Substring(9), left); App.Log("import: " + n + (left.Count == 0 ? "" : ", left out: " + string.Join(", ", left))); return n > 0 ? 0 : 1; }
@@ -57,6 +57,13 @@ static class Program
                 var take = args.FirstOrDefault(a => a.StartsWith("--import-save=")); if (take != null) { try { Saves.Replace(Saves.Open(take.Substring(14))); } finally { Saves.Tidy(); } return 0; }
                 var share = args.FirstOrDefault(a => a.StartsWith("--export=")); if (share != null) { GameSettings.Export(share.Substring(9)); return 0; }
                 if (check) return Check();
+                if (args.Contains("--smart-sim")) { Console.WriteLine(SmartSim.RunAll()); return 0; }
+                if (args.Contains("--smart-check")) { Console.WriteLine(SmartSim.RunLiveAudit()); return 0; }
+                if (args.Contains("--smart-self-test")) { Console.WriteLine(SmartSim.RunRoundTripTest()); return 0; }
+                if (args.Contains("--test-latency-flows")) { Console.WriteLine(SmartSim.RunLatencyFlowTests()); return 0; }
+                if (args.Contains("--pc-opt-scan")) { Console.WriteLine(PcOptimizer.FormatScan(PcOptimizer.Scan())); return 0; }
+                if (args.Contains("--universal-scan")) { Console.WriteLine(UniversalOptimizer.FormatScanText(UniversalOptimizer.Scan())); return 0; }
+                if (args.Contains("--universal-self-test")) { Console.WriteLine(UniversalOptimizer.RunSelfTest()); return 0; }
                 var prepare = args.FirstOrDefault(a => a == "--prepare" || a.StartsWith("--prepare=")); if (prepare != null) return Prepare(prepare == "--prepare" ? App.Stores : prepare.Substring(10).Split(','));
                 return Run(args, show);
             }
@@ -73,7 +80,7 @@ static class Program
         foreach (var kv in Runner.Options(e).Where(k => k.Key.StartsWith("LARP_")).OrderBy(k => k.Key)) Console.WriteLine("  " + kv.Key + "=" + kv.Value);
         return 0;
     }
-    /// Prepares shaders without opening the launcher. BIG DOLLAR.exe --prepare, or for some modes only: --prepare=balanced,performance
+    /// Prepares shaders without opening the launcher. Potato.exe --prepare, or for some modes only: --prepare=balanced,performance
     static int Prepare(string[] modes)
     {
         var done = new ManualResetEvent(false); string wrong = null; var s = new Shaders();
@@ -95,6 +102,9 @@ static class Program
         if (play) ui.Win.Dispatcher.BeginInvoke(new Action(() => ui.Play(!args.Contains("--no-backup"))));
         var shots = args.FirstOrDefault(a => a.StartsWith("--shots=")); if (shots != null) ui.Win.Loaded += delegate { ui.Shots(shots.Substring(8)); };
         if (args.Contains("--opt-popup")) ui.Win.Loaded += delegate { ui.OpenOptimizer(false); };
+        if (args.Contains("--latency-popup")) ui.Win.Loaded += delegate { ui.OpenLatencyDoctor(); };
+        if (args.Contains("--perf-popup")) ui.Win.Loaded += delegate { ui.OpenPerfMonitor(); };
+        if (args.Contains("--universal-popup")) ui.Win.Loaded += delegate { ui.OpenUniversalOptimizer(); };
         return app.Run(ui.Win);
     }
 }

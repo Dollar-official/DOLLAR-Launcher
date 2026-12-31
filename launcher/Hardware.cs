@@ -1,4 +1,4 @@
-// BIG DOLLAR - what this PC has, and the settings that fit it.
+// Potato - what this PC has, and the settings that fit it.
 // The 4 GB settings in defaults\settings.ini are the base. Every other card gets those with a few changes, so there is one set to look after.
 using System;
 using System.Collections.Generic;

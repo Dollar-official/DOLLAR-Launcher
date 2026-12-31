@@ -17,9 +17,11 @@ static class App
 {
     public const string TitleId = "7952987A";
     public const string Brand = "BIG DOLLAR";
-    public const string ReleaseChannel = "stable";
+    public const string ReleaseChannel = "release";
+    public const bool AutoCheckUpdatesOnStart = true;
+    public const string VersionLabel = "v5.9.3";
     public const string DefaultDiscord = "https://discord.gg/2erTQEGGS";
-    public static string Root, Version = "5.9.1";
+    public static string Root, Version = "5.9.3";
     public static IniFile Config;      // potato.ini
     public static bool Quiet;
     public static string DiscordUrl { get { string u = Get("potato", "discord_invite", "").Trim(); return u.StartsWith("https://", StringComparison.OrdinalIgnoreCase) || u.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ? u : DefaultDiscord; } }
@@ -771,6 +773,11 @@ static class ConfigSafety
     {
         string safe = string.IsNullOrWhiteSpace(label) ? "" : "-" + Regex.Replace(label.Trim(), @"[^A-Za-z0-9_-]", "_");
         string dir = Path.Combine(BackupsDir, DateTime.Now.ToString("yyyyMMdd-HHmmss") + safe);
+        if (Directory.Exists(dir))
+        {
+            string baseDir = dir; int seq = 2;
+            while (Directory.Exists(dir)) dir = baseDir + "-" + seq++;
+        }
         Directory.CreateDirectory(dir);
         foreach (var name in TargetFiles)
         {

@@ -1,9 +1,9 @@
 {
-  "version": "5.9.1",
+  "version": "5.9.3",
   "channel": "stable",
   "repo": "Dollar-official/DOLLAR-Launcher",
   "release_asset": "BIG-DOLLAR-Portable.zip",
   "manifest_asset": "update-manifest.json",
   "min_supported_version": "5.0.0",
-  "published_at": "2026-12-30T07:28:00Z"
+  "published_at": "2026-12-31T15:39:00Z"
 }

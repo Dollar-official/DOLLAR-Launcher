@@ -1,4 +1,4 @@
-// BIG DOLLAR - newer versions of the graphics files of others: NVIDIA DLSS and Streamline, AMD FSR, Intel XeSS, OptiScaler and ANR.
+// Potato - newer versions of the graphics files of others: NVIDIA DLSS and Streamline, AMD FSR, Intel XeSS, OptiScaler and ANR.
 // Asked for at their makers' own pages on GitHub. A file is kept only if its checksum is the one GitHub lists, and, for the makers of
 // graphics cards, only with the maker's own valid signature. Only the same main version is offered: a new one can need a new engine.
 using System;

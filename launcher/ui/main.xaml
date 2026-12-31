@@ -1,4 +1,4 @@
-<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="BIG DOLLAR" Width="1280" Height="810" MinWidth="1060" MinHeight="650" WindowStartupLocation="CenterScreen" WindowStyle="None" Background="{StaticResource Soil}" Foreground="{StaticResource Text}" FontFamily="{StaticResource Body}" FontSize="13.5" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="BIG DOLLAR v5.9.3" Width="1280" Height="810" MinWidth="1060" MinHeight="650" WindowStartupLocation="CenterScreen" WindowStyle="None" Background="{StaticResource Soil}" Foreground="{StaticResource Text}" FontFamily="{StaticResource Body}" FontSize="13.5" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
  <WindowChrome.WindowChrome><WindowChrome CaptionHeight="62" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0"/></WindowChrome.WindowChrome>
  <Border x:Name="Frame" BorderBrush="{StaticResource Line}" BorderThickness="1" Background="{StaticResource Soil}">
   <Grid>
@@ -135,7 +135,7 @@
          <StackPanel Grid.Row="0" VerticalAlignment="Center" HorizontalAlignment="Left" MaxWidth="540">
           <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
            <Rectangle Width="22" Height="2" Fill="{StaticResource Skin}" VerticalAlignment="Center" Margin="0,0,9,0"/>
-           <TextBlock Text="BIG DOLLAR EDITION  ·  MADE BY UBAID BILAL" FontFamily="{StaticResource Head}" FontSize="11" Foreground="{StaticResource Skin}" VerticalAlignment="Center"/>
+           <TextBlock Text="BIG DOLLAR v5.9.3  ·  MADE BY UBAID BILAL" FontFamily="{StaticResource Head}" FontSize="11" Foreground="{StaticResource Skin}" VerticalAlignment="Center"/>
           </StackPanel>
           <TextBlock x:Name="PlayTitle" FontFamily="{StaticResource Display}" FontWeight="Bold" FontSize="48" Foreground="{StaticResource Text}" LineHeight="52" LineStackingStrategy="BlockLineHeight" Text="Ready to play"/>
           <TextBlock x:Name="PlayState" Style="{StaticResource Note}" Foreground="#DCD4C2" FontSize="14" Margin="0,6,0,18"/>
@@ -181,17 +181,21 @@
       <!-- BELOW HERO: HORIZONTAL 5-TIER STRIP + 2-COLUMN BENTO CONSOLE -->
       <StackPanel Margin="26,20,26,26">
 
-       <!-- Section Header + Inline Auto-Tune Bar -->
+       <!-- Section Header + Inline Auto-Tune Bar (stacked left text prevents overlap with Undo!) -->
        <DockPanel Margin="0,0,0,10">
-        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-         <TextBlock x:Name="AutoState" Style="{StaticResource Note}" FontSize="12" VerticalAlignment="Center" Margin="0,0,12,0"/>
-         <Button x:Name="OptChangePlay" Content="Change Settings" Margin="0,0,8,0" Padding="14,6" FontSize="12.5" ToolTip="Open Smart PC Optimization profiles and hardware analysis"/>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0,0,0">
+         <Button x:Name="BtnPerfMonitor" Content="Perf Monitor" Margin="0,0,8,0" Padding="13,6" FontSize="12.5" ToolTip="Open live Performance Monitor &amp; Memory Pressure dashboard"/>
+         <Button x:Name="BtnFixLatency" Background="{StaticResource Tint}" BorderBrush="{StaticResource Skin}" Foreground="{StaticResource SkinBright}" Content="FIX LATENCY" FontFamily="{StaticResource Head}" Margin="0,0,8,0" Padding="15,6" FontSize="12.5" ToolTip="Diagnose CPU/GPU/RAM/storage/shader/input/thermal latency before applying any safe reversible fixes"/>
+         <Button x:Name="OptChangePlay" Content="Smart Optimize" Margin="0,0,8,0" Padding="14,6" FontSize="12.5" ToolTip="Open Smart Game Optimization profiles, AUTO MODE, and hardware analysis"/>
          <Button x:Name="AutoSet" Style="{StaticResource Primary}" Content="Set everything for me" Padding="16,6" FontSize="12.5"/>
          <Button x:Name="AutoUndo" Content="Undo" Margin="6,0,0,0" Padding="14,6" FontSize="12.5" Visibility="Collapsed"/>
         </StackPanel>
-        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-         <TextBlock Style="{StaticResource H2}" Text="PERFORMANCE TIER" VerticalAlignment="Center"/>
-         <TextBlock Text="  —  Select your graphics profile" Style="{StaticResource Note}" FontSize="12" VerticalAlignment="Center"/>
+        <StackPanel VerticalAlignment="Center">
+         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+          <TextBlock Style="{StaticResource H2}" Text="PERFORMANCE TIER" VerticalAlignment="Center"/>
+          <TextBlock Text="  —  Select your graphics profile" Style="{StaticResource Note}" FontSize="12" VerticalAlignment="Center"/>
+         </StackPanel>
+         <TextBlock x:Name="AutoState" Style="{StaticResource Note}" FontSize="11.5" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
         </StackPanel>
        </DockPanel>
 
@@ -316,6 +320,7 @@
              <CheckBox x:Name="OptUltimate" Content="Ultimate Edition"/>
              <CheckBox x:Name="OptVice" Content="City Pack"/>
              <CheckBox x:Name="OptMods" Content="Mods"/>
+             <CheckBox x:Name="OptBoost" Content="Smart boost" ToolTip="While playing: lowers priority of Discord/Spotify/game stores, asks browsers to close (never forced), sets Windows to Best performance on mains power, and restores everything afterwards."/>
             </StackPanel>
             <StackPanel Grid.Column="2">
              <CheckBox x:Name="OptRain" Content="Rain fix"/>
@@ -459,7 +464,7 @@
     <DockPanel Margin="20,0,20,0" VerticalAlignment="Center">
      <DockPanel x:Name="RailUpdate" DockPanel.Dock="Right" VerticalAlignment="Center">
       <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-       <Button x:Name="GetUpdates" Style="{StaticResource Link}" Foreground="{StaticResource Muted}" FontSize="11.5" Content="v5.9.1 · stable" Margin="0,0,18,0" VerticalAlignment="Center" ToolTip="Check GitHub Releases for updates now"/>
+       <Button x:Name="GetUpdates" Style="{StaticResource Link}" Foreground="{StaticResource Muted}" FontSize="11.5" Content="v5.9.3" Margin="0,0,18,0" VerticalAlignment="Center" ToolTip="BIG DOLLAR v5.9.3"/>
        <Button x:Name="UpdateCheck" Style="{StaticResource Link}" FontSize="11.5" Content="Check for updates" VerticalAlignment="Center" ToolTip="Check GitHub Releases for a newer version of BIG DOLLAR"/>
        <Button x:Name="UpdateBack" Style="{StaticResource Link}" FontSize="11.5" Content="Rollback" Margin="16,0,0,0" ToolTip="Return to an earlier version of BIG DOLLAR" Visibility="Collapsed"/>
       </StackPanel>
@@ -477,14 +482,14 @@
     </DockPanel>
    </Border>
 
-   <!-- FLOATING TOAST NOTIFICATION -->
-   <Border x:Name="Toast" Grid.Row="1" Background="#F0141419" Panel.ZIndex="9" BorderBrush="{StaticResource Skin}" BorderThickness="1" CornerRadius="3" Padding="18,10" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,20" MaxWidth="620" Visibility="Collapsed">
-    <TextBlock x:Name="ToastText"/>
+   <!-- FLOATING TOAST NOTIFICATION (ZIndex=20 so modals NEVER hide feedback!) -->
+   <Border x:Name="Toast" Grid.Row="0" Grid.RowSpan="3" Background="#F4141419" Panel.ZIndex="20" BorderBrush="{StaticResource Skin}" BorderThickness="1" CornerRadius="3" Padding="18,10" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,58" MaxWidth="680" Visibility="Collapsed">
+    <TextBlock x:Name="ToastText" TextWrapping="Wrap"/>
    </Border>
 
-   <!-- SMART PC OPTIMIZATION POPUP MODAL (Obsidian Reserve Black & Gold) -->
+   <!-- SMART GAME OPTIMIZATION POPUP MODAL (Obsidian Reserve Black & Gold) -->
    <Grid x:Name="OptModal" Grid.Row="0" Grid.RowSpan="3" Panel.ZIndex="12" Background="#D8050507" Visibility="Collapsed">
-    <Border Width="960" MaxWidth="1120" MaxHeight="764" HorizontalAlignment="Center" VerticalAlignment="Center" Background="{StaticResource Soil}" BorderBrush="{StaticResource Skin}" BorderThickness="1" CornerRadius="6">
+    <Border Width="980" MaxWidth="1120" MaxHeight="770" HorizontalAlignment="Center" VerticalAlignment="Center" Background="{StaticResource Soil}" BorderBrush="{StaticResource Skin}" BorderThickness="1" CornerRadius="6">
      <Grid>
       <Grid.RowDefinitions>
        <RowDefinition Height="Auto"/>
@@ -496,11 +501,12 @@
       <Border Grid.Row="0" Background="{StaticResource HeaderBar}" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="24,13" CornerRadius="6,6,0,0">
        <DockPanel>
         <Button x:Name="OptClose" DockPanel.Dock="Right" Style="{StaticResource Chrome}" Content="&#xE8BB;" ToolTip="Close" VerticalAlignment="Center"/>
+        <Button x:Name="OptAutoMode" DockPanel.Dock="Right" Background="{StaticResource Tint}" BorderBrush="{StaticResource Skin}" Foreground="{StaticResource SkinBright}" Content="AUTO MODE" FontFamily="{StaticResource Head}" FontSize="12" Padding="14,6" Margin="0,0,12,0" VerticalAlignment="Center" ToolTip="Automatically select the recommended profile based on detected CPU, GPU, VRAM, RAM, display &amp; storage"/>
         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
          <Image x:Name="OptLogo" Width="40" Height="40" RenderOptions.BitmapScalingMode="HighQuality" Margin="0,0,14,0"/>
          <StackPanel VerticalAlignment="Center">
-          <TextBlock x:Name="OptModalTitle" Text="Smart PC Optimization" FontFamily="{StaticResource Display}" FontWeight="Bold" FontSize="24" Foreground="{StaticResource Text}"/>
-          <TextBlock x:Name="OptModalSubtitle" Style="{StaticResource Note}" FontSize="12.5" Foreground="{StaticResource Skin}" Text="BIG DOLLAR analysed your PC and can recommend safe, balanced game settings."/>
+          <TextBlock x:Name="OptModalTitle" Text="Smart Game Optimization — v5.9.3" FontFamily="{StaticResource Display}" FontWeight="Bold" FontSize="23" Foreground="{StaticResource Text}"/>
+          <TextBlock x:Name="OptModalSubtitle" Style="{StaticResource Note}" FontSize="12.5" Foreground="{StaticResource Skin}" Text="Hardware-aware graphics, streaming &amp; frame-time profiles. Official release is untouched."/>
          </StackPanel>
         </StackPanel>
        </DockPanel>
@@ -514,62 +520,54 @@
          <StackPanel>
           <DockPanel Margin="0,0,0,8">
            <TextBlock x:Name="OptTierPill" DockPanel.Dock="Right" FontFamily="{StaticResource Head}" FontSize="11.5" Foreground="{StaticResource Ink}" Background="{StaticResource Skin}" Padding="9,2" Text="TIER"/>
-           <TextBlock Text="DETECTED PC HARDWARE" Style="{StaticResource H2}" FontSize="12.5"/>
+           <TextBlock Text="DETECTED PC HARDWARE &amp; LIVE SENSORS" Style="{StaticResource H2}" FontSize="12.5"/>
           </DockPanel>
-          <UniformGrid Columns="4">
-           <StackPanel Margin="0,0,12,0">
+          <UniformGrid Columns="5">
+           <StackPanel Margin="0,0,10,0">
             <TextBlock Text="PROCESSOR (CPU)" FontFamily="{StaticResource Head}" FontSize="10" Foreground="{StaticResource Muted}"/>
-            <TextBlock x:Name="OptCpu" FontSize="12" Foreground="{StaticResource Text}" Margin="0,2,0,0"/>
+            <TextBlock x:Name="OptCpu" FontSize="11.5" Foreground="{StaticResource Text}" TextWrapping="Wrap" Margin="0,2,0,0"/>
            </StackPanel>
-           <StackPanel Margin="0,0,12,0">
+           <StackPanel Margin="0,0,10,0">
             <TextBlock Text="GRAPHICS (GPU &amp; VRAM)" FontFamily="{StaticResource Head}" FontSize="10" Foreground="{StaticResource Muted}"/>
-            <TextBlock x:Name="OptGpu" FontSize="12" Foreground="{StaticResource Text}" Margin="0,2,0,0"/>
+            <TextBlock x:Name="OptGpu" FontSize="11.5" Foreground="{StaticResource Text}" TextWrapping="Wrap" Margin="0,2,0,0"/>
            </StackPanel>
-           <StackPanel Margin="0,0,12,0">
+           <StackPanel Margin="0,0,10,0">
             <TextBlock Text="MEMORY (RAM)" FontFamily="{StaticResource Head}" FontSize="10" Foreground="{StaticResource Muted}"/>
-            <TextBlock x:Name="OptRam" FontSize="12" Foreground="{StaticResource Text}" Margin="0,2,0,0"/>
+            <TextBlock x:Name="OptRam" FontSize="11.5" Foreground="{StaticResource Text}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+           </StackPanel>
+           <StackPanel Margin="0,0,10,0">
+            <TextBlock Text="DISPLAY &amp; FORM FACTOR" FontFamily="{StaticResource Head}" FontSize="10" Foreground="{StaticResource Muted}"/>
+            <TextBlock x:Name="OptDisplay" FontSize="11.5" Foreground="{StaticResource Text}" TextWrapping="Wrap" Margin="0,2,0,0"/>
            </StackPanel>
            <StackPanel>
-            <TextBlock Text="DISPLAY &amp; FORM FACTOR" FontFamily="{StaticResource Head}" FontSize="10" Foreground="{StaticResource Muted}"/>
-            <TextBlock x:Name="OptDisplay" FontSize="12" Foreground="{StaticResource Text}" Margin="0,2,0,0"/>
+            <TextBlock Text="STORAGE &amp; FREE SPACE" FontFamily="{StaticResource Head}" FontSize="10" Foreground="{StaticResource Muted}"/>
+            <TextBlock x:Name="OptStorage" FontSize="11.5" Foreground="{StaticResource Text}" TextWrapping="Wrap" Margin="0,2,0,0"/>
            </StackPanel>
           </UniformGrid>
-          <TextBlock x:Name="OptBottleneck" FontFamily="{StaticResource Head}" FontSize="11.5" Foreground="{StaticResource SkinBright}" Margin="0,8,0,0"/>
+          <TextBlock x:Name="OptLiveSensors" FontFamily="{StaticResource Head}" FontSize="11" Foreground="{StaticResource Text}" Margin="0,7,0,0"/>
+          <TextBlock x:Name="OptBottleneck" FontFamily="{StaticResource Head}" FontSize="11.5" Foreground="{StaticResource SkinBright}" Margin="0,4,0,0"/>
           <TextBlock x:Name="OptHwNotes" Style="{StaticResource Note}" FontSize="11.5" Foreground="{StaticResource Warn}" Margin="0,3,0,0" Visibility="Collapsed"/>
          </StackPanel>
         </Border>
 
-        <!-- 4 Optimization Profiles (2x2 Grid) -->
+        <!-- 4 Hardware-Aware Profiles (2x2 Grid) -->
         <DockPanel Margin="0,0,0,8">
          <TextBlock x:Name="OptActiveLabel" DockPanel.Dock="Right" Style="{StaticResource Note}" FontSize="12" Foreground="{StaticResource SkinBright}" VerticalAlignment="Center"/>
          <TextBlock Text="CHOOSE AN OPTIMIZATION PROFILE" Style="{StaticResource H2}" FontSize="12.5"/>
         </DockPanel>
         <UniformGrid Columns="2" Margin="-6,0,-6,0">
-         <Border x:Name="OptCard_optimized" Margin="6,0,6,10" Background="{StaticResource PanelDown}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="5" Padding="16,12" Cursor="Hand">
+         <Border x:Name="OptCard_super_smooth" Margin="6,0,6,10" Background="{StaticResource PanelDown}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="5" Padding="16,12" Cursor="Hand">
           <StackPanel>
            <DockPanel Margin="0,0,0,3">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-             <Border x:Name="OptCur_optimized" Background="{StaticResource Skin}" CornerRadius="2" Padding="6,1" Margin="0,0,5,0" Visibility="Collapsed"><TextBlock Text="ACTIVE" FontFamily="{StaticResource Head}" FontSize="9.5" Foreground="{StaticResource Ink}"/></Border>
-             <Border Background="{StaticResource Sprout}" CornerRadius="2" Padding="6,1"><TextBlock Text="RECOMMENDED" FontFamily="{StaticResource Head}" FontSize="9.5" Foreground="{StaticResource Ink}"/></Border>
+             <Border x:Name="OptCur_super_smooth" Background="{StaticResource Skin}" CornerRadius="2" Padding="6,1" Margin="0,0,5,0" Visibility="Collapsed"><TextBlock Text="ACTIVE" FontFamily="{StaticResource Head}" FontSize="9.5" Foreground="{StaticResource Ink}"/></Border>
+             <Border x:Name="OptRec_super_smooth" Background="{StaticResource Sprout}" CornerRadius="2" Padding="6,1" Margin="0,0,5,0" Visibility="Collapsed"><TextBlock Text="AUTO RECOMMENDED" FontFamily="{StaticResource Head}" FontSize="9.5" Foreground="{StaticResource Ink}"/></Border>
+             <Border Background="{StaticResource Tint}" BorderBrush="{StaticResource GoldEdge}" BorderThickness="1" CornerRadius="2" Padding="6,1"><TextBlock Text="STABILITY" FontFamily="{StaticResource Head}" FontSize="9.5" Foreground="{StaticResource SkinBright}"/></Border>
             </StackPanel>
-            <TextBlock Text="OPTIMIZED" FontFamily="{StaticResource Head}" FontSize="15.5" Foreground="{StaticResource SkinBright}"/>
+            <TextBlock Text="SUPER SMOOTH" FontFamily="{StaticResource Head}" FontSize="15.5" Foreground="{StaticResource Text}"/>
            </DockPanel>
-           <TextBlock Text="Best practical combination of quality, FPS, and stability for your hardware." Style="{StaticResource Note}" FontSize="11.5"/>
-           <TextBlock x:Name="OptPrev_optimized" FontFamily="{StaticResource Head}" FontSize="11.5" Foreground="{StaticResource Text}" Margin="0,7,0,0"/>
-          </StackPanel>
-         </Border>
-
-         <Border x:Name="OptCard_high_quality" Margin="6,0,6,10" Background="{StaticResource PanelDown}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="5" Padding="16,12" Cursor="Hand">
-          <StackPanel>
-           <DockPanel Margin="0,0,0,3">
-            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-             <Border x:Name="OptCur_high_quality" Background="{StaticResource Skin}" CornerRadius="2" Padding="6,1" Margin="0,0,5,0" Visibility="Collapsed"><TextBlock Text="ACTIVE" FontFamily="{StaticResource Head}" FontSize="9.5" Foreground="{StaticResource Ink}"/></Border>
-             <Border Background="{StaticResource Tint}" BorderBrush="{StaticResource GoldEdge}" BorderThickness="1" CornerRadius="2" Padding="6,1"><TextBlock Text="VISUALS" FontFamily="{StaticResource Head}" FontSize="9.5" Foreground="{StaticResource SkinBright}"/></Border>
-            </StackPanel>
-            <TextBlock Text="HIGH QUALITY" FontFamily="{StaticResource Head}" FontSize="15.5" Foreground="{StaticResource Text}"/>
-           </DockPanel>
-           <TextBlock Text="Higher visual fidelity while staying strictly within your VRAM and RAM limits." Style="{StaticResource Note}" FontSize="11.5"/>
-           <TextBlock x:Name="OptPrev_high_quality" FontFamily="{StaticResource Head}" FontSize="11.5" Foreground="{StaticResource Text}" Margin="0,7,0,0"/>
+           <TextBlock Text="Prioritize stable frame times, responsive road streaming &amp; fewer stutters." Style="{StaticResource Note}" FontSize="11.5"/>
+           <TextBlock x:Name="OptPrev_super_smooth" FontFamily="{StaticResource Head}" FontSize="11.5" Foreground="{StaticResource Text}" Margin="0,7,0,0"/>
           </StackPanel>
          </Border>
 
@@ -578,37 +576,54 @@
            <DockPanel Margin="0,0,0,3">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
              <Border x:Name="OptCur_balanced" Background="{StaticResource Skin}" CornerRadius="2" Padding="6,1" Margin="0,0,5,0" Visibility="Collapsed"><TextBlock Text="ACTIVE" FontFamily="{StaticResource Head}" FontSize="9.5" Foreground="{StaticResource Ink}"/></Border>
-             <Border Background="{StaticResource Tint}" BorderBrush="{StaticResource GoldEdge}" BorderThickness="1" CornerRadius="2" Padding="6,1"><TextBlock Text="EVEN" FontFamily="{StaticResource Head}" FontSize="9.5" Foreground="{StaticResource SkinBright}"/></Border>
+             <Border x:Name="OptRec_balanced" Background="{StaticResource Sprout}" CornerRadius="2" Padding="6,1" Margin="0,0,5,0" Visibility="Collapsed"><TextBlock Text="AUTO RECOMMENDED" FontFamily="{StaticResource Head}" FontSize="9.5" Foreground="{StaticResource Ink}"/></Border>
+             <Border Background="{StaticResource Tint}" BorderBrush="{StaticResource GoldEdge}" BorderThickness="1" CornerRadius="2" Padding="6,1"><TextBlock Text="ALL-ROUND" FontFamily="{StaticResource Head}" FontSize="9.5" Foreground="{StaticResource SkinBright}"/></Border>
             </StackPanel>
-            <TextBlock Text="BALANCED PERFORMANCE" FontFamily="{StaticResource Head}" FontSize="15.5" Foreground="{StaticResource Text}"/>
+            <TextBlock Text="BALANCED" FontFamily="{StaticResource Head}" FontSize="15.5" Foreground="{StaticResource Text}"/>
            </DockPanel>
-           <TextBlock Text="Even balance between good visuals and smooth, responsive frame rates." Style="{StaticResource Note}" FontSize="11.5"/>
+           <TextBlock Text="Balance visual quality, texture streaming clarity &amp; smoothness." Style="{StaticResource Note}" FontSize="11.5"/>
            <TextBlock x:Name="OptPrev_balanced" FontFamily="{StaticResource Head}" FontSize="11.5" Foreground="{StaticResource Text}" Margin="0,7,0,0"/>
           </StackPanel>
          </Border>
 
-         <Border x:Name="OptCard_super_smooth" Margin="6,0,6,10" Background="{StaticResource PanelDown}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="5" Padding="16,12" Cursor="Hand">
+         <Border x:Name="OptCard_high_quality" Margin="6,0,6,10" Background="{StaticResource PanelDown}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="5" Padding="16,12" Cursor="Hand">
           <StackPanel>
            <DockPanel Margin="0,0,0,3">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-             <Border x:Name="OptCur_super_smooth" Background="{StaticResource Skin}" CornerRadius="2" Padding="6,1" Margin="0,0,5,0" Visibility="Collapsed"><TextBlock Text="ACTIVE" FontFamily="{StaticResource Head}" FontSize="9.5" Foreground="{StaticResource Ink}"/></Border>
-             <Border Background="{StaticResource Tint}" BorderBrush="{StaticResource GoldEdge}" BorderThickness="1" CornerRadius="2" Padding="6,1"><TextBlock Text="STABILITY" FontFamily="{StaticResource Head}" FontSize="9.5" Foreground="{StaticResource SkinBright}"/></Border>
+             <Border x:Name="OptCur_high_quality" Background="{StaticResource Skin}" CornerRadius="2" Padding="6,1" Margin="0,0,5,0" Visibility="Collapsed"><TextBlock Text="ACTIVE" FontFamily="{StaticResource Head}" FontSize="9.5" Foreground="{StaticResource Ink}"/></Border>
+             <Border x:Name="OptRec_high_quality" Background="{StaticResource Sprout}" CornerRadius="2" Padding="6,1" Margin="0,0,5,0" Visibility="Collapsed"><TextBlock Text="AUTO RECOMMENDED" FontFamily="{StaticResource Head}" FontSize="9.5" Foreground="{StaticResource Ink}"/></Border>
+             <Border Background="{StaticResource Tint}" BorderBrush="{StaticResource GoldEdge}" BorderThickness="1" CornerRadius="2" Padding="6,1"><TextBlock Text="GRAPHICS" FontFamily="{StaticResource Head}" FontSize="9.5" Foreground="{StaticResource SkinBright}"/></Border>
             </StackPanel>
-            <TextBlock Text="SUPER SMOOTH" FontFamily="{StaticResource Head}" FontSize="15.5" Foreground="{StaticResource Text}"/>
+            <TextBlock Text="HIGH QUALITY" FontFamily="{StaticResource Head}" FontSize="15.5" Foreground="{StaticResource Text}"/>
            </DockPanel>
-           <TextBlock Text="Lightest settings focused on consistent frame pacing and low stutter." Style="{StaticResource Note}" FontSize="11.5"/>
-           <TextBlock x:Name="OptPrev_super_smooth" FontFamily="{StaticResource Head}" FontSize="11.5" Foreground="{StaticResource Text}" Margin="0,7,0,0"/>
+           <TextBlock Text="Prioritize sharper graphics &amp; distant scenery while respecting hardware limits." Style="{StaticResource Note}" FontSize="11.5"/>
+           <TextBlock x:Name="OptPrev_high_quality" FontFamily="{StaticResource Head}" FontSize="11.5" Foreground="{StaticResource Text}" Margin="0,7,0,0"/>
+          </StackPanel>
+         </Border>
+
+         <Border x:Name="OptCard_low_end" Margin="6,0,6,10" Background="{StaticResource PanelDown}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="5" Padding="16,12" Cursor="Hand">
+          <StackPanel>
+           <DockPanel Margin="0,0,0,3">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+             <Border x:Name="OptCur_low_end" Background="{StaticResource Skin}" CornerRadius="2" Padding="6,1" Margin="0,0,5,0" Visibility="Collapsed"><TextBlock Text="ACTIVE" FontFamily="{StaticResource Head}" FontSize="9.5" Foreground="{StaticResource Ink}"/></Border>
+             <Border x:Name="OptRec_low_end" Background="{StaticResource Sprout}" CornerRadius="2" Padding="6,1" Margin="0,0,5,0" Visibility="Collapsed"><TextBlock Text="AUTO RECOMMENDED" FontFamily="{StaticResource Head}" FontSize="9.5" Foreground="{StaticResource Ink}"/></Border>
+             <Border Background="{StaticResource Tint}" BorderBrush="{StaticResource GoldEdge}" BorderThickness="1" CornerRadius="2" Padding="6,1"><TextBlock Text="CONSERVATIVE" FontFamily="{StaticResource Head}" FontSize="9.5" Foreground="{StaticResource SkinBright}"/></Border>
+            </StackPanel>
+            <TextBlock Text="LOW-END PC" FontFamily="{StaticResource Head}" FontSize="15.5" Foreground="{StaticResource Text}"/>
+           </DockPanel>
+           <TextBlock Text="Conservative VRAM, RAM &amp; streaming settings for entry GPUs and HDDs." Style="{StaticResource Note}" FontSize="11.5"/>
+           <TextBlock x:Name="OptPrev_low_end" FontFamily="{StaticResource Head}" FontSize="11.5" Foreground="{StaticResource Text}" Margin="0,7,0,0"/>
           </StackPanel>
          </Border>
         </UniformGrid>
 
         <!-- Selected Profile Detail Box -->
-        <Border Background="{StaticResource Panel}" BorderBrush="{StaticResource GoldSubtle}" BorderThickness="1" CornerRadius="5" Padding="16,10" Margin="0,0,0,0">
+        <Border Background="{StaticResource Panel}" BorderBrush="{StaticResource GoldSubtle}" BorderThickness="1" CornerRadius="5" Padding="16,10">
          <StackPanel>
           <TextBlock x:Name="OptDetailTitle" FontFamily="{StaticResource Head}" FontSize="13.5" Foreground="{StaticResource SkinBright}"/>
           <TextBlock x:Name="OptDetailDesc" Style="{StaticResource Note}" FontSize="12" Margin="0,3,0,6"/>
           <TextBlock x:Name="OptDetailBullets" Style="{StaticResource Note}" Foreground="{StaticResource Text}" FontSize="12" LineHeight="19"/>
-          <TextBlock Text="Safety: Your current configuration is backed up automatically before any change. Unrelated settings (controls, mods, game folder, HUD, FOV, rain fix, Discord) are kept untouched." Style="{StaticResource Note}" FontSize="11" Margin="0,8,0,0"/>
+          <TextBlock Text="Note: Settings are tailored to your detected hardware; verify real FPS and pop-in in-game. Controls, prompts, mouse behaviour, radio audio, engine binaries, registry &amp; user apps are NEVER modified." Style="{StaticResource Note}" FontSize="11" Margin="0,8,0,0"/>
          </StackPanel>
         </Border>
        </StackPanel>
@@ -620,10 +635,11 @@
         <DockPanel x:Name="OptFooterNormal">
          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
           <Button x:Name="OptSkip" Content="Keep current settings" Padding="15,8" Margin="0,0,10,0"/>
-          <Button x:Name="OptApply" Style="{StaticResource Primary}" Content="APPLY OPTIMIZED" Padding="22,8"/>
+          <Button x:Name="OptApply" Style="{StaticResource Primary}" Content="APPLY PROFILE" Padding="22,8"/>
          </StackPanel>
          <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-          <Button x:Name="OptRestorePrev" Content="Restore Previous Settings" Padding="14,8" ToolTip="Restore the backup created before the last Smart Optimization change" Visibility="Collapsed"/>
+          <Button x:Name="OptRestorePrev" Content="Restore Previous Settings" Padding="14,8" Margin="0,0,8,0" ToolTip="Restore the backup created before the last Smart Optimization or Fix Latency change" Visibility="Collapsed"/>
+          <Button x:Name="OptOpenLatency" Background="{StaticResource Tint}" BorderBrush="{StaticResource GoldEdge}" Foreground="{StaticResource SkinBright}" Content="FIX LATENCY" FontFamily="{StaticResource Head}" Padding="14,8" ToolTip="Open 8-category latency diagnosis before changing anything"/>
          </StackPanel>
         </DockPanel>
         <DockPanel x:Name="OptFooterConfirm" Visibility="Collapsed">
@@ -634,6 +650,336 @@
          <TextBlock x:Name="OptConfirmText" FontFamily="{StaticResource Head}" FontSize="13" Foreground="{StaticResource SkinBright}" VerticalAlignment="Center"/>
         </DockPanel>
        </Grid>
+      </Border>
+     </Grid>
+    </Border>
+   </Grid>
+
+   <!-- DEDICATED FIX LATENCY DIAGNOSTIC & REPAIR MODAL (Separate from Performance Monitor) -->
+   <Grid x:Name="LatencyModal" Grid.Row="0" Grid.RowSpan="3" Panel.ZIndex="14" Background="#DC050507" Visibility="Collapsed">
+    <Border Width="960" MaxWidth="1120" MaxHeight="785" HorizontalAlignment="Center" VerticalAlignment="Center" Background="{StaticResource Soil}" BorderBrush="{StaticResource Skin}" BorderThickness="1" CornerRadius="6">
+     <Grid>
+      <Grid.RowDefinitions>
+       <RowDefinition Height="Auto"/>
+       <RowDefinition Height="*"/>
+       <RowDefinition Height="Auto"/>
+       <RowDefinition Height="Auto"/>
+      </Grid.RowDefinitions>
+
+      <Border Grid.Row="0" Background="{StaticResource HeaderBar}" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="24,13" CornerRadius="6,6,0,0">
+       <DockPanel>
+        <Button x:Name="LatClose" DockPanel.Dock="Right" Style="{StaticResource Chrome}" Content="&#xE8BB;" ToolTip="Close" VerticalAlignment="Center"/>
+        <Button x:Name="LatRescan" DockPanel.Dock="Right" Content="Re-scan" Padding="13,6" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Center"/>
+        <Button x:Name="LatOpenPerf" DockPanel.Dock="Right" Content="Perf Monitor" Padding="13,6" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Center" ToolTip="Switch to the separate live Performance Monitor dashboard"/>
+        <StackPanel VerticalAlignment="Center">
+         <TextBlock Text="FIX LATENCY — Diagnosis &amp; Repair" FontFamily="{StaticResource Display}" FontWeight="Bold" FontSize="23" Foreground="{StaticResource Text}"/>
+         <TextBlock x:Name="LatSubtitle" Style="{StaticResource Note}" FontSize="12.5" Foreground="{StaticResource Skin}" Text="Scanning CPU, GPU, RAM, storage, shaders, input latency, thermals &amp; network before changing anything."/>
+        </StackPanel>
+       </DockPanel>
+      </Border>
+
+      <ScrollViewer x:Name="LatScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="24,10">
+       <StackPanel>
+        <!-- Progress Indicator (shown while applying fixes) -->
+        <Border x:Name="LatProgressBox" Background="{StaticResource Tint}" BorderBrush="{StaticResource Skin}" BorderThickness="1" CornerRadius="4" Padding="14,9" Margin="0,0,0,8" Visibility="Collapsed">
+         <StackPanel>
+          <TextBlock x:Name="LatProgressText" FontFamily="{StaticResource Head}" FontSize="12" Foreground="{StaticResource SkinBright}" Text="Applying safe fixes..."/>
+          <ProgressBar x:Name="LatProgressBar" Height="6" Minimum="0" Maximum="100" Value="0" Margin="0,6,0,0" Foreground="{StaticResource Skin}" Background="#2C2518" BorderThickness="0"/>
+         </StackPanel>
+        </Border>
+
+        <!-- Inline Results Banner (Success / Partial / Failed / No Change / Restored) -->
+        <Border x:Name="LatResultBanner" Background="{StaticResource Panel}" BorderBrush="{StaticResource Sprout}" BorderThickness="1" CornerRadius="4" Padding="14,10" Margin="0,0,0,8" Visibility="Collapsed">
+         <DockPanel>
+          <Button x:Name="LatResultClose" DockPanel.Dock="Right" Style="{StaticResource Link}" Content="Dismiss" VerticalAlignment="Top" Margin="12,0,0,0"/>
+          <StackPanel>
+           <TextBlock x:Name="LatResultTitle" FontFamily="{StaticResource Head}" FontSize="13" Foreground="{StaticResource Sprout}"/>
+           <TextBlock x:Name="LatResultBody" Style="{StaticResource Note}" Foreground="{StaticResource Text}" FontSize="11.5" Margin="0,3,0,0" LineHeight="17"/>
+          </StackPanel>
+         </DockPanel>
+        </Border>
+
+        <UniformGrid x:Name="LatItems" Columns="2" Margin="-4,0,-4,0"/>
+        <Border Background="{StaticResource Panel}" BorderBrush="{StaticResource GoldSubtle}" BorderThickness="1" CornerRadius="5" Padding="16,9" Margin="0,5,0,0">
+         <StackPanel>
+          <TextBlock Text="SAFE REVERSIBLE FIXES PREVIEW" FontFamily="{StaticResource Head}" FontSize="11.5" Foreground="{StaticResource SkinBright}"/>
+          <TextBlock x:Name="LatFixPreview" Style="{StaticResource Note}" Foreground="{StaticResource Text}" FontSize="11.5" Margin="0,3,0,0"/>
+          <TextBlock Text="Guarantee: Never kills background apps, edits Windows registry, disables security features, or touches controls, audio, mods, or engine binaries." Style="{StaticResource Note}" FontSize="10.5" Margin="0,4,0,0"/>
+         </StackPanel>
+        </Border>
+
+        <!-- ONE-CLICK PC OPTIMIZATION dynamic panels (progress, UAC approval, final report) -->
+        <Border x:Name="PcOptProgressBox" Background="{StaticResource Panel}" BorderBrush="{StaticResource GoldEdge}" BorderThickness="1" CornerRadius="4" Padding="12,8" Margin="0,7,0,0" Visibility="Collapsed">
+         <StackPanel>
+          <TextBlock x:Name="PcOptStageText" FontFamily="{StaticResource Head}" FontSize="11.5" Foreground="{StaticResource SkinBright}" Text="Stage 1/8 — Scanning PC..."/>
+          <ProgressBar x:Name="PcOptProgressBar" Height="6" Minimum="0" Maximum="8" Value="0" Margin="0,5,0,0" Foreground="{StaticResource Skin}" Background="#2C2518" BorderThickness="0"/>
+         </StackPanel>
+        </Border>
+
+        <Border x:Name="PcOptApprovalBox" Background="{StaticResource Panel}" BorderBrush="{StaticResource Warn}" BorderThickness="1" CornerRadius="4" Padding="13,10" Margin="0,7,0,0" Visibility="Collapsed">
+         <StackPanel>
+          <TextBlock x:Name="PcOptApprovalTitle" FontFamily="{StaticResource Head}" FontSize="12" Foreground="{StaticResource Warn}" Text="Review Planned PC Optimizations"/>
+          <TextBlock x:Name="PcOptApprovalBody" Style="{StaticResource Note}" Foreground="{StaticResource Text}" FontSize="11" Margin="0,4,0,8" LineHeight="17"/>
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+           <Button x:Name="PcOptApproveCancel" Content="Cancel" Padding="12,6" FontSize="11.5" Margin="0,0,8,0"/>
+           <Button x:Name="PcOptApproveUserOnly" Content="Non-Admin Only" Padding="13,6" FontSize="11.5" Margin="0,0,8,0"/>
+           <Button x:Name="PcOptApproveAll" Style="{StaticResource Primary}" Content="Apply Approved (UAC if needed)" Padding="16,6" FontSize="11.5"/>
+          </StackPanel>
+         </StackPanel>
+        </Border>
+
+        <Border x:Name="PcOptReportBox" Background="{StaticResource Panel}" BorderBrush="{StaticResource Sprout}" BorderThickness="1" CornerRadius="4" Padding="13,10" Margin="0,7,0,0" Visibility="Collapsed">
+         <DockPanel>
+          <Button x:Name="PcOptReportClose" DockPanel.Dock="Right" Style="{StaticResource Link}" Content="Dismiss" VerticalAlignment="Top" Margin="10,0,0,0"/>
+          <StackPanel>
+           <TextBlock x:Name="PcOptReportTitle" FontFamily="{StaticResource Head}" FontSize="12.5" Foreground="{StaticResource Sprout}"/>
+           <TextBlock x:Name="PcOptReportBody" Style="{StaticResource Note}" Foreground="{StaticResource Text}" FontSize="11" Margin="0,4,0,0" LineHeight="17"/>
+          </StackPanel>
+         </DockPanel>
+        </Border>
+       </StackPanel>
+      </ScrollViewer>
+
+      <!-- ALWAYS-VISIBLE OPTIMIZE MY PC ACTION BAR (directly below diagnostic & safe-fix preview) -->
+      <Border Grid.Row="2" Background="{StaticResource Tint}" BorderBrush="{StaticResource GoldEdge}" BorderThickness="0,1,0,0" Padding="24,9">
+       <DockPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0,0,0">
+         <Button x:Name="PcOptRestore" Content="Restore Previous PC Settings" Padding="12,7" FontSize="11.5" Margin="0,0,8,0" Visibility="Collapsed" ToolTip="Restore original Windows GPU preference, Game Mode, power plan, TDR delay &amp; cache cap"/>
+         <Button x:Name="BtnOptimizePc" Style="{StaticResource Primary}" Content="OPTIMIZE MY PC" Padding="22,8" FontSize="13"/>
+        </StackPanel>
+        <StackPanel VerticalAlignment="Center">
+         <TextBlock Text="OPTIMIZE MY PC" FontFamily="{StaticResource Head}" FontSize="13" Foreground="{StaticResource SkinBright}"/>
+         <TextBlock Text="Automatically detect and optimize your PC for smoother gaming." Style="{StaticResource Note}" FontSize="11.5" Margin="0,1,0,0"/>
+        </StackPanel>
+       </DockPanel>
+      </Border>
+
+      <Border Grid.Row="3" Background="{StaticResource Rail}" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="24,10" CornerRadius="0,0,6,6">
+       <DockPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+         <Button x:Name="LatCancel" Content="Close" Padding="15,8" Margin="0,0,10,0"/>
+         <Button x:Name="LatApply" Style="{StaticResource Primary}" Content="APPLY SAFE FIX" Padding="22,8"/>
+        </StackPanel>
+        <Button x:Name="LatRestore" Content="Restore Previous Settings" Padding="14,8" VerticalAlignment="Center" Visibility="Collapsed"/>
+       </DockPanel>
+      </Border>
+     </Grid>
+    </Border>
+   </Grid>
+
+   <!-- PERFORMANCE MONITOR DASHBOARD MODAL (Strictly separate from FIX LATENCY) -->
+   <Grid x:Name="PerfModal" Grid.Row="0" Grid.RowSpan="3" Panel.ZIndex="13" Background="#DC050507" Visibility="Collapsed">
+    <Border Width="960" MaxWidth="1120" MaxHeight="770" HorizontalAlignment="Center" VerticalAlignment="Center" Background="{StaticResource Soil}" BorderBrush="{StaticResource GoldEdge}" BorderThickness="1" CornerRadius="6">
+     <Grid>
+      <Grid.RowDefinitions>
+       <RowDefinition Height="Auto"/>
+       <RowDefinition Height="*"/>
+       <RowDefinition Height="Auto"/>
+      </Grid.RowDefinitions>
+
+      <Border Grid.Row="0" Background="{StaticResource HeaderBar}" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="24,13" CornerRadius="6,6,0,0">
+       <DockPanel>
+        <Button x:Name="PerfClose" DockPanel.Dock="Right" Style="{StaticResource Chrome}" Content="&#xE8BB;" ToolTip="Close" VerticalAlignment="Center"/>
+        <Button x:Name="PerfRefresh" DockPanel.Dock="Right" Content="Refresh Now" Padding="13,6" FontSize="12" Margin="0,0,12,0" VerticalAlignment="Center"/>
+        <StackPanel VerticalAlignment="Center">
+         <TextBlock Text="Live Performance Monitor — v5.9.3" FontFamily="{StaticResource Display}" FontWeight="Bold" FontSize="23" Foreground="{StaticResource Text}"/>
+         <TextBlock x:Name="PerfSubtitle" Style="{StaticResource Note}" FontSize="12.5" Foreground="{StaticResource Skin}" Text="Real-time telemetry &amp; frame-pacing monitor. Unavailable metrics are honestly labelled — never fabricated."/>
+        </StackPanel>
+       </DockPanel>
+      </Border>
+
+      <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="24,14">
+       <StackPanel>
+        <UniformGrid Columns="3" Margin="-5,0,-5,0">
+         <Border Style="{StaticResource Card}" Margin="5,0,5,10" Padding="15,11">
+          <StackPanel>
+           <TextBlock x:Name="PerfFpsTag" Text="FPS &amp; AVERAGE FPS" FontFamily="{StaticResource Head}" FontSize="10" Foreground="{StaticResource Skin}"/>
+           <TextBlock x:Name="PerfFpsVal" FontFamily="{StaticResource Display}" FontWeight="Bold" FontSize="25" Foreground="{StaticResource Text}" Margin="0,3,0,2" Text="—"/>
+           <TextBlock x:Name="PerfFpsSub" Style="{StaticResource Note}" FontSize="11"/>
+          </StackPanel>
+         </Border>
+         <Border Style="{StaticResource Card}" Margin="5,0,5,10" Padding="15,11">
+          <StackPanel>
+           <TextBlock x:Name="PerfFrameTag" Text="FRAME TIME &amp; 1% LOW" FontFamily="{StaticResource Head}" FontSize="10" Foreground="{StaticResource Skin}"/>
+           <TextBlock x:Name="PerfFrameVal" FontFamily="{StaticResource Display}" FontWeight="Bold" FontSize="25" Foreground="{StaticResource Text}" Margin="0,3,0,2" Text="—"/>
+           <TextBlock x:Name="PerfFrameSub" Style="{StaticResource Note}" FontSize="11"/>
+          </StackPanel>
+         </Border>
+         <Border Style="{StaticResource Card}" Margin="5,0,5,10" Padding="15,11">
+          <StackPanel>
+           <TextBlock x:Name="PerfCpuTag" Text="CPU USAGE &amp; TEMP" FontFamily="{StaticResource Head}" FontSize="10" Foreground="{StaticResource Skin}"/>
+           <TextBlock x:Name="PerfCpuVal" FontFamily="{StaticResource Display}" FontWeight="Bold" FontSize="25" Foreground="{StaticResource Text}" Margin="0,3,0,2" Text="—"/>
+           <TextBlock x:Name="PerfCpuSub" Style="{StaticResource Note}" FontSize="11"/>
+          </StackPanel>
+         </Border>
+         <Border Style="{StaticResource Card}" Margin="5,0,5,10" Padding="15,11">
+          <StackPanel>
+           <TextBlock x:Name="PerfGpuTag" Text="GPU USAGE &amp; TEMP" FontFamily="{StaticResource Head}" FontSize="10" Foreground="{StaticResource Skin}"/>
+           <TextBlock x:Name="PerfGpuVal" FontFamily="{StaticResource Display}" FontWeight="Bold" FontSize="24" Foreground="{StaticResource Text}" Margin="0,3,0,2" Text="—"/>
+           <TextBlock x:Name="PerfGpuSub" Style="{StaticResource Note}" FontSize="11"/>
+          </StackPanel>
+         </Border>
+         <Border Style="{StaticResource Card}" Margin="5,0,5,10" Padding="15,11">
+          <StackPanel>
+           <TextBlock x:Name="PerfRamTag" Text="RAM USAGE [LIVE]" FontFamily="{StaticResource Head}" FontSize="10" Foreground="{StaticResource Skin}"/>
+           <TextBlock x:Name="PerfRamVal" FontFamily="{StaticResource Display}" FontWeight="Bold" FontSize="23" Foreground="{StaticResource Text}" Margin="0,3,0,2" Text="—"/>
+           <TextBlock x:Name="PerfRamSub" Style="{StaticResource Note}" FontSize="11"/>
+          </StackPanel>
+         </Border>
+         <Border Style="{StaticResource Card}" Margin="5,0,5,10" Padding="15,11">
+          <StackPanel>
+           <TextBlock x:Name="PerfVramTag" Text="VRAM USAGE" FontFamily="{StaticResource Head}" FontSize="10" Foreground="{StaticResource Skin}"/>
+           <TextBlock x:Name="PerfVramVal" FontFamily="{StaticResource Display}" FontWeight="Bold" FontSize="23" Foreground="{StaticResource Text}" Margin="0,3,0,2" Text="—"/>
+           <TextBlock x:Name="PerfVramSub" Style="{StaticResource Note}" FontSize="11"/>
+          </StackPanel>
+         </Border>
+        </UniformGrid>
+
+        <Border Style="{StaticResource Card}" Padding="16,10" Margin="0,2,0,9">
+         <StackPanel>
+          <TextBlock x:Name="PerfStutterTag" Text="STUTTERS, SPIKES &amp; STREAMING" FontFamily="{StaticResource Head}" FontSize="11" Foreground="{StaticResource SkinBright}"/>
+          <TextBlock x:Name="PerfStutterVal" FontFamily="{StaticResource Head}" FontSize="14" Foreground="{StaticResource Text}" Margin="0,4,0,2" Text="—"/>
+          <TextBlock x:Name="PerfStutterSub" Style="{StaticResource Note}" FontSize="11.5"/>
+         </StackPanel>
+        </Border>
+
+        <Border Style="{StaticResource Card}" Padding="16,10" Margin="0,0,0,9">
+         <StackPanel>
+          <TextBlock Text="HEAVY BACKGROUND APPS (READ-ONLY — NEVER AUTO-KILLED)" FontFamily="{StaticResource Head}" FontSize="11" Foreground="{StaticResource SkinBright}"/>
+          <TextBlock x:Name="PerfTopApps" Style="{StaticResource Note}" Foreground="{StaticResource Text}" FontSize="11.5" Margin="0,4,0,0"/>
+          <TextBlock Text="Safe memory policy: BIG DOLLAR never terminates user apps or repeatedly purges useful Windows standby caches." Style="{StaticResource Note}" FontSize="10.5" Margin="0,3,0,0"/>
+         </StackPanel>
+        </Border>
+
+        <Border Style="{StaticResource Card}" Padding="16,10" BorderBrush="{StaticResource GoldEdge}">
+         <StackPanel>
+          <TextBlock Text="LOADING, TEXTURE-STREAMING &amp; RESOURCE WARNINGS" FontFamily="{StaticResource Head}" FontSize="11" Foreground="{StaticResource SkinBright}"/>
+          <TextBlock x:Name="PerfWarnings" Style="{StaticResource Note}" Foreground="{StaticResource Text}" FontSize="11.5" Margin="0,4,0,0" LineHeight="18"/>
+         </StackPanel>
+        </Border>
+       </StackPanel>
+      </ScrollViewer>
+
+      <Border Grid.Row="2" Background="{StaticResource Rail}" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="24,11" CornerRadius="0,0,6,6">
+       <DockPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+         <Button x:Name="PerfOpenLatency" Background="{StaticResource Tint}" BorderBrush="{StaticResource GoldEdge}" Foreground="{StaticResource SkinBright}" Content="Open Fix Latency Tool →" FontFamily="{StaticResource Head}" Padding="16,8" Margin="0,0,10,0" ToolTip="Closes Performance Monitor and opens the separate FIX LATENCY diagnostic &amp; repair interface"/>
+         <Button x:Name="PerfCloseBtn" Style="{StaticResource Primary}" Content="Done" Padding="20,8"/>
+        </StackPanel>
+        <TextBlock Text="Monitoring dashboard only · Auto-refreshes every 2 seconds while open." Style="{StaticResource Note}" VerticalAlignment="Center" FontSize="11.5"/>
+       </DockPanel>
+      </Border>
+     </Grid>
+    </Border>
+   </Grid>
+
+   <!-- UNIVERSAL GAME OPTIMIZER MODAL (One unified window launched from SYSTEM page) -->
+   <Grid x:Name="UniversalModal" Grid.Row="0" Grid.RowSpan="3" Panel.ZIndex="15" Background="#E0050507" Visibility="Collapsed">
+    <Border Width="980" MaxWidth="1120" MaxHeight="780" HorizontalAlignment="Center" VerticalAlignment="Center" Background="{StaticResource Soil}" BorderBrush="{StaticResource Skin}" BorderThickness="1" CornerRadius="6">
+     <Grid>
+      <Grid.RowDefinitions>
+       <RowDefinition Height="Auto"/>
+       <RowDefinition Height="*"/>
+       <RowDefinition Height="Auto"/>
+       <RowDefinition Height="Auto"/>
+      </Grid.RowDefinitions>
+
+      <!-- Header -->
+      <Border Grid.Row="0" Background="{StaticResource HeaderBar}" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="24,13" CornerRadius="6,6,0,0">
+       <DockPanel>
+        <Button x:Name="UniClose" DockPanel.Dock="Right" Style="{StaticResource Chrome}" Content="&#xE8BB;" ToolTip="Close" VerticalAlignment="Center"/>
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+         <Image x:Name="UniLogo" Width="38" Height="38" RenderOptions.BitmapScalingMode="HighQuality" Margin="0,0,14,0"/>
+         <StackPanel VerticalAlignment="Center">
+          <TextBlock Text="UNIVERSAL GAME OPTIMIZER" FontFamily="{StaticResource Display}" FontWeight="Bold" FontSize="23" Foreground="{StaticResource Text}"/>
+          <TextBlock x:Name="UniSubtitle" Style="{StaticResource Note}" FontSize="12" Foreground="{StaticResource Skin}" Text="Complete GPU, graphics, shader and game performance optimization — v5.9.3"/>
+         </StackPanel>
+        </StackPanel>
+       </DockPanel>
+      </Border>
+
+      <!-- Body -->
+      <ScrollViewer x:Name="UniScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="24,12">
+       <StackPanel>
+        <!-- Progress bar (real scan/apply stages) -->
+        <Border x:Name="UniProgressBox" Background="{StaticResource Tint}" BorderBrush="{StaticResource Skin}" BorderThickness="1" CornerRadius="4" Padding="14,9" Margin="0,0,0,9" Visibility="Collapsed">
+         <StackPanel>
+          <TextBlock x:Name="UniProgressText" FontFamily="{StaticResource Head}" FontSize="12" Foreground="{StaticResource SkinBright}" Text="Scanning PC..."/>
+          <ProgressBar x:Name="UniProgressBar" Height="6" Minimum="0" Maximum="100" Value="0" Margin="0,5,0,0" Foreground="{StaticResource Skin}" Background="#2C2518" BorderThickness="0"/>
+         </StackPanel>
+        </Border>
+
+        <!-- Final Report / Result Banner -->
+        <Border x:Name="UniReportBox" Background="{StaticResource Panel}" BorderBrush="{StaticResource Sprout}" BorderThickness="1" CornerRadius="4" Padding="14,10" Margin="0,0,0,9" Visibility="Collapsed">
+         <DockPanel>
+          <Button x:Name="UniReportClose" DockPanel.Dock="Right" Style="{StaticResource Link}" Content="Dismiss" VerticalAlignment="Top" Margin="12,0,0,0"/>
+          <StackPanel>
+           <TextBlock x:Name="UniReportTitle" FontFamily="{StaticResource Head}" FontSize="12.5" Foreground="{StaticResource Sprout}"/>
+           <TextBlock x:Name="UniReportBody" Style="{StaticResource Note}" Foreground="{StaticResource Text}" FontSize="11.2" Margin="0,4,0,0" LineHeight="17"/>
+          </StackPanel>
+         </DockPanel>
+        </Border>
+
+        <!-- 6 Organized Analysis Cards -->
+        <UniformGrid x:Name="UniSections" Columns="2" Margin="-4,0,-4,0"/>
+
+        <!-- AUTO GPU BOOST inline selector (SMART BOOST vs EXTREME BOOST) -->
+        <Border x:Name="UniBoostBox" Background="{StaticResource Tint}" BorderBrush="{StaticResource GoldEdge}" BorderThickness="1" CornerRadius="5" Padding="16,11" Margin="0,6,0,0" Visibility="Collapsed">
+         <StackPanel>
+          <DockPanel>
+           <Button x:Name="UniBoostClose" DockPanel.Dock="Right" Style="{StaticResource Link}" Content="Close" VerticalAlignment="Center"/>
+           <TextBlock Text="AUTO GPU BOOST — Choose Boost Level" FontFamily="{StaticResource Head}" FontSize="13" Foreground="{StaticResource SkinBright}"/>
+          </DockPanel>
+          <TextBlock Text="Uses only supported driver/engine/Windows interfaces — never forces overclocking, voltage changes, or bypasses power/thermal limits." Style="{StaticResource Note}" FontSize="11" Margin="0,2,0,8"/>
+          <UniformGrid Columns="2" Margin="-4,0,-4,0">
+           <Border Background="{StaticResource Panel}" BorderBrush="{StaticResource Sprout}" BorderThickness="1" CornerRadius="4" Padding="14,10" Margin="4,0">
+            <StackPanel>
+             <TextBlock Text="SMART BOOST" FontFamily="{StaticResource Head}" FontSize="13" Foreground="{StaticResource Sprout}"/>
+             <TextBlock x:Name="UniSmartDesc" Style="{StaticResource Note}" FontSize="11" Margin="0,3,0,8"/>
+             <Button x:Name="UniRunSmart" Content="APPLY SMART BOOST" Padding="14,6" FontSize="12" HorizontalAlignment="Left"/>
+            </StackPanel>
+           </Border>
+           <Border Background="{StaticResource Panel}" BorderBrush="{StaticResource Warn}" BorderThickness="1" CornerRadius="4" Padding="14,10" Margin="4,0">
+            <StackPanel>
+             <TextBlock Text="EXTREME BOOST" FontFamily="{StaticResource Head}" FontSize="13" Foreground="{StaticResource Warn}"/>
+             <TextBlock x:Name="UniExtremeDesc" Style="{StaticResource Note}" FontSize="11" Margin="0,3,0,8"/>
+             <Button x:Name="UniRunExtreme" Background="{StaticResource BeetDark}" BorderBrush="{StaticResource Warn}" Foreground="{StaticResource Text}" FontFamily="{StaticResource Head}" Content="EXTREME BOOST..." Padding="14,6" FontSize="12" HorizontalAlignment="Left"/>
+            </StackPanel>
+           </Border>
+          </UniformGrid>
+         </StackPanel>
+        </Border>
+
+        <!-- Mandatory EXTREME BOOST Risk Warning & Explicit Confirmation -->
+        <Border x:Name="UniExtremeWarnBox" Background="{StaticResource BeetDark}" BorderBrush="{StaticResource Warn}" BorderThickness="2" CornerRadius="5" Padding="16,12" Margin="0,8,0,0" Visibility="Collapsed">
+         <StackPanel>
+          <TextBlock Text="⚠ EXTREME GPU BOOST — CONFIRMATION REQUIRED" FontFamily="{StaticResource Head}" FontSize="13" Foreground="{StaticResource Warn}"/>
+          <TextBlock x:Name="UniExtremeWarnText" Foreground="{StaticResource Text}" FontSize="12" TextWrapping="Wrap" Margin="0,5,0,4" Text="EXTREME GPU BOOST may increase GPU power consumption, heat and fan noise. Performance and stability depend on your hardware and cooling. Continue only if you understand these risks."/>
+          <TextBlock Text="BIG DOLLAR will NOT force overclocking, raise voltage, or bypass manufacturer power/thermal limits. Admin-only Windows changes request standard UAC approval." Style="{StaticResource Note}" FontSize="11" Margin="0,0,0,9"/>
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+           <Button x:Name="UniExtremeCancel" Content="Cancel" Padding="14,6" Margin="0,0,8,0"/>
+           <Button x:Name="UniExtremeConfirm" Style="{StaticResource Primary}" Content="I Understand — Run EXTREME BOOST" Padding="18,6"/>
+          </StackPanel>
+         </StackPanel>
+        </Border>
+       </StackPanel>
+      </ScrollViewer>
+
+      <!-- Always-visible primary action summary strip -->
+      <Border Grid.Row="2" Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="24,8">
+       <TextBlock x:Name="UniPlanLine" Style="{StaticResource Note}" Foreground="{StaticResource Text}" FontSize="11.5" Text="Ready to scan your hardware, shaders, graphics, streaming, stutters &amp; GPU boost options."/>
+      </Border>
+
+      <!-- Footer Action Bar (4 working main buttons) -->
+      <Border Grid.Row="3" Background="{StaticResource Rail}" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="24,11" CornerRadius="0,0,6,6">
+       <DockPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+         <Button x:Name="UniScan" Content="SCAN PC" Padding="14,8" Margin="0,0,8,0"/>
+         <Button x:Name="UniAutoBoost" Background="{StaticResource Tint}" BorderBrush="{StaticResource GoldEdge}" Foreground="{StaticResource SkinBright}" FontFamily="{StaticResource Head}" Content="AUTO GPU BOOST" Padding="15,8" Margin="0,0,8,0"/>
+         <Button x:Name="UniApply" Style="{StaticResource Primary}" Content="APPLY RECOMMENDED OPTIMIZATION" Padding="18,8"/>
+        </StackPanel>
+        <Button x:Name="UniRestore" Content="RESTORE ORIGINAL SETTINGS" Padding="13,8" VerticalAlignment="Center" IsEnabled="False"/>
+       </DockPanel>
       </Border>
      </Grid>
     </Border>
